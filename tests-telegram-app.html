@@ -114,6 +114,23 @@ h2.st{font-size:30px;margin:12px 0 26px}
 .sp svg{width:22px;height:22px;stroke:#04170e;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5);transition:opacity .3s,transform .4s var(--e)}
 .th.on{color:var(--tx);background:rgba(255,255,255,.07);border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
 .th.on .sp svg{opacity:1;transform:none}
+.th,.mo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px 14px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--br);font-size:15px;color:var(--mu);transition:transform .2s,border-color .3s,box-shadow .3s,background .3s,color .3s}
+.mo:active{transform:scale(.96)}
+.mo .sp svg{opacity:1;transform:none;stroke:var(--on)}
+.mo{text-align:center;line-height:1.2}.mo small{font-size:12px;margin-top:-4px;opacity:.8}
+.mo.on{color:var(--tx);background:rgba(255,255,255,.07);border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.opt.sel{border-color:var(--g);background:rgba(var(--gr),.14);box-shadow:0 0 24px rgba(var(--gr),.28)}
+.opt.sel .k{background:var(--g);color:var(--on)}
+.rq{margin-bottom:26px}
+.rq .rn{color:var(--mu);font-size:13px;margin-bottom:8px}
+.rq .q{font-size:18px;margin-bottom:12px;animation:none}
+.rq .opt{animation:none;margin-bottom:8px;padding:12px 14px;font-size:15px;cursor:default}
+.rq .opt:active{transform:none}
+.rq .opt>span:nth-child(2){flex:1}
+.rq .opt.bad{animation:none}
+.lb{flex:none;font-size:12px;color:var(--mu)}
+.opt.ok .lb{color:var(--g)}.opt.bad .lb{color:#ff6b7a}
+.on .rq{animation:rise .55s var(--e) both}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i>
@@ -153,9 +170,16 @@ h2.st{font-size:30px;margin:12px 0 26px}
  <div class="res">
   <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,.08)"/><circle id="rg" cx="60" cy="60" r="54"/></svg><b id="rn">0</b></div>
   <h2 id="rh"></h2><p id="rp"></p>
+  <button class="btn" id="rev0" style="display:none">Посмотреть ошибки</button>
   <button class="btn" id="again">Пройти ещё раз</button>
   <button class="btn gh" id="toHome">К предметам</button>
  </div>
+</section>
+
+<section class="screen" id="rev">
+ <div class="top"><button class="back" id="rb0"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="ttl">Работа над ошибками</div><div class="cnt" id="rc"></div></div>
+ <div id="rl" style="margin-top:24px"></div>
+ <button class="btn gh" id="rb1">К результату</button>
 </section>
 
 <section class="screen" id="set">
@@ -166,13 +190,20 @@ h2.st{font-size:30px;margin:12px 0 26px}
   <span class="sw on" id="sw"><i></i></span>
  </button>
  <div class="blk">
+  <div class="bh"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg><div><b>Режим тестирования</b><small>Как показывать ответы</small></div></div>
+  <div class="ths">
+   <button class="mo" data-m="show" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Показывать<small>ответ сразу</small></button>
+   <button class="mo" data-m="hide" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg></span>Скрывать<small>итог в конце</small></button>
+  </div>
+ </div>
+ <div class="blk">
   <div class="bh"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.2" r="1"/><circle cx="14.5" cy="7.2" r="1"/></svg><div><b>Тема</b><small>Цвет оформления</small></div></div>
   <div class="ths">
    <button class="th" data-t="emerald" style="--a:#5ff0a8;--b:#2bd488"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Изумруд</button>
    <button class="th" data-t="tiffany" style="--a:#81d8d0;--b:#0abab5"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Тиффани</button>
   </div>
  </div>
- <p class="ver">Tests · версия 1.0</p>
+ <p class="ver">Tests · версия 1.1</p>
 </section>
 
 <nav class="nav" id="nav"><div class="lamp"><i></i></div>
@@ -198,7 +229,8 @@ law:{n:'Теория государства и права',q:[
 {q:'Из каких элементов состоит структура нормы права?',o:['Гипотеза, диспозиция, санкция','Цель, средство, результат','Субъект, объект, действие','Право, обязанность, ответственность'],a:0},
 {q:'Кто разработал классическую теорию разделения властей?',o:['Ш. Монтескье','Т. Гоббс','Н. Макиавелли','Ж.-Ж. Руссо'],a:0},
 {q:'Для какой формы правления характерна выборность главы государства?',o:['Абсолютная монархия','Республика','Теократия','Деспотия'],a:1}]}};
-let S={sound:true},Q={},cur='home';
+let S={sound:true,hide:false},Q={},cur='home';
+try{S.hide=localStorage.getItem('mode')==='hide'}catch(e){}
 try{S.sound=localStorage.getItem('snd')!=='0'}catch(e){}
 try{tg.ready();tg.expand();tg.BackButton.onClick(()=>back())}catch(e){}
 /* темы */
@@ -219,7 +251,7 @@ function go(n,d){if(n===cur)return;d=d||1;const a=$('#'+cur),b=$('#'+n);a.style.
  const main=n==='home'||n==='set';$('#nav').classList.toggle('hide',!main);
  if(main){$('#nav').classList.toggle('s',n==='set');$('#t0').classList.toggle('on',n==='home');$('#t1').classList.toggle('on',n==='set')}
  try{main?tg.BackButton.hide():tg.BackButton.show()}catch(e){}}
-function back(){if($('#md').classList.contains('on')){closeM();return}if(cur==='quiz'||cur==='res'){sfx.tap();go('home',-1)}}
+function back(){if($('#md').classList.contains('on')){closeM();return}if(cur==='rev'){sfx.tap();go('res',-1);return}if(cur==='quiz'||cur==='res'){sfx.tap();go('home',-1)}}
 $('#t0').onclick=()=>{sfx.tap();hap();go('home',-1)};
 $('#t1').onclick=()=>{sfx.tap();hap();go('set',1)};
 $('#qb0').onclick=back;$('#toHome').onclick=back;
@@ -228,9 +260,10 @@ $$('.card').forEach(c=>{const on=()=>c.classList.add('hot'),off=()=>c.classList.
  c.addEventListener('pointerdown',on);c.addEventListener('pointerleave',off);c.addEventListener('pointercancel',off);
  c.onclick=()=>{on();sfx.go();hap();setTimeout(()=>{start(c.dataset.s);setTimeout(off,600)},320)}});
 /* тест */
-function start(s){Q={d:D[s],s:s,i:0,ans:D[s].q.map(()=>null),lock:false};render();go('quiz',1)}
+function start(s){Q={d:D[s],s:s,hide:S.hide,i:0,ans:D[s].q.map(()=>null),lock:false};render();go('quiz',1)}
 const score=()=>Q.ans.reduce((a,k,i)=>a+(k===Q.d.q[i].a?1:0),0),answered=()=>Q.ans.filter(k=>k!==null).length;
 function mark(k,anim){const q=Q.d.q[Q.i],opts=$$('#qb .opt');
+ if(Q.hide){opts.forEach((o,j)=>{o.style.animation='none';o.classList.toggle('sel',j===k)});return}
  opts.forEach((o,j)=>{o.style.animation='none';if(j!==k&&j!==q.a)o.classList.add('dim')});
  opts[q.a].classList.add('ok');
  if(k!==q.a){const b=opts[k];if(anim){void b.offsetWidth;b.style.animation=''}b.classList.add('bad')}}
@@ -242,7 +275,7 @@ function render(){const d=Q.d,q=d.q[Q.i],a=Q.ans[Q.i];
  Q.lock=a!==null;if(a!==null)mark(a,false);upd()}
 $('#qb').onclick=e=>{const b=e.target.closest('.opt');if(!b||Q.lock)return;Q.lock=true;
  const q=Q.d.q[Q.i],k=+b.dataset.k;Q.ans[Q.i]=k;mark(k,true);
- if(k===q.a){sfx.ok();hap('success')}else{sfx.bad();hap('error')}
+ if(Q.hide){sfx.tap();hap()}else if(k===q.a){sfx.ok();hap('success')}else{sfx.bad();hap('error')}
  $('#pb').style.width=((Q.i+1)/Q.d.q.length*100)+'%';upd()};
 $('#nx').onclick=()=>{if(Q.ans[Q.i]===null)return;sfx.tap();hap();if(Q.i+1<Q.d.q.length){Q.i++;render()}else finish()};
 $('#pv').onclick=()=>{if(Q.i===0)return;sfx.tap();hap();Q.i--;render()};
@@ -258,13 +291,25 @@ function finish(){const n=Q.d.q.length,sc=score(),sk=n-answered(),p=sc/n,rg=$('#
  $('#rh').textContent=p===1?'Отлично!':p>=.5?'Хороший результат':'Стоит повторить';
  $('#rp').textContent='Правильных ответов: '+sc+' из '+n+(sk?'. Без ответа: '+sk:'');$('#rn').textContent='0%';
  rg.style.transition='none';rg.style.strokeDashoffset=339.3;void rg.getBoundingClientRect();rg.style.transition='';
+ $('#rev0').style.display=(n-sc)?'':'none';
  go('res',1);p>=.5?sfx.win():sfx.bad();hap(p>=.5?'success':'error');
  setTimeout(()=>{rg.style.strokeDashoffset=339.3*(1-p);const t0=performance.now();
   (function f(t){const k=Math.min((t-t0)/1300,1);$('#rn').textContent=Math.round(p*100*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(f)})(t0)},450)}
+/* работа над ошибками */
+function review(){const L=[];Q.d.q.forEach((q,i)=>{const k=Q.ans[i];if(k===q.a)return;
+  L.push('<div class="rq"><div class="rn">Вопрос '+(i+1)+(k===null?' · без ответа':'')+'</div><div class="q">'+q.q+'</div>'+
+   q.o.map((o,j)=>'<div class="opt'+(j===q.a?' ok':j===k?' bad':' dim')+'"><span class="k">'+'АБВГ'[j]+'</span><span>'+o+'</span>'+(j===q.a?'<em class="lb">Правильный</em>':j===k?'<em class="lb">Ваш ответ</em>':'')+'</div>').join('')+'</div>')});
+ $('#rl').innerHTML=L.join('');$('#rc').textContent=L.length+' из '+Q.d.q.length;$('#rev').scrollTop=0}
+$('#rev0').onclick=()=>{sfx.tap();hap();review();go('rev',1)};
+$('#rb0').onclick=back;$('#rb1').onclick=back;
 $('#again').onclick=()=>{sfx.go();hap();start(Q.s);setTimeout(()=>{},0)};
 /* настройки: звук */
 function paintSw(){$('#sw').classList.toggle('on',S.sound)}
 $('#row').onclick=()=>{S.sound=!S.sound;try{localStorage.setItem('snd',S.sound?'1':'0')}catch(e){}paintSw();hap();if(S.sound)sfx.tog()};
 paintSw();
+/* настройки: режим тестирования */
+function paintMo(){$$('.mo').forEach(b=>b.classList.toggle('on',(b.dataset.m==='hide')===S.hide))}
+$$('.mo').forEach(b=>b.onclick=()=>{const h=b.dataset.m==='hide';if(h===S.hide)return;S.hide=h;try{localStorage.setItem('mode',h?'hide':'show')}catch(e){}paintMo();hap();sfx.tog()});
+paintMo();
 requestAnimationFrame(()=>$('#home').classList.add('on'));
 </script></body></html>

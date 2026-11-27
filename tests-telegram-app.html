@@ -154,6 +154,10 @@ h2.st{font-size:30px;margin:12px 0 26px}
 .lb{flex:none;font-size:12px;color:var(--mu)}
 .opt.ok .lb{color:var(--g)}.opt.bad .lb{color:var(--bad)}
 .on .rq{animation:rise .55s var(--e) both}
+.grid.na .card{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.set.ld>svg{animation:spin 1s linear infinite}
+#bank{margin-top:12px}#bs{display:block;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style></head><body>
 <div class="bg"><i></i><i></i><i></i>
@@ -166,16 +170,7 @@ h2.st{font-size:30px;margin:12px 0 26px}
  </div>
  <h1>Выберите предмет</h1>
  <p class="sub">Пройдите тест и проверьте свои знания</p>
- <div class="grid">
-  <button class="card" data-s="logic" style="--i:0">
-   <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-5.4 4.8M12 12l5.4 4.8"/></svg>
-   <div class="row"><div><b>Логика</b><small>4 вопроса</small></div><svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
-  </button>
-  <button class="card" data-s="law" style="--i:1">
-   <svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7 3 14a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg>
-   <div class="row"><div><b>Теория государства и права</b><small>4 вопроса</small></div><svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
-  </button>
- </div>
+ <div class="grid" id="grid"></div>
 </section>
 
 <section class="screen" id="quiz">
@@ -234,7 +229,11 @@ h2.st{font-size:30px;margin:12px 0 26px}
    <button class="th" data-t="tiffany" style="--a:#81d8d0;--b:#0abab5"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Тиффани</button>
   </div>
  </div>
- <p class="ver">Tests · версия 1.1</p>
+ <button class="set" id="bank">
+  <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/></svg>
+  <div><b>База вопросов</b><small id="bs"></small></div>
+ </button>
+ <p class="ver">Tests · версия 1.2</p>
 </section>
 
 <nav class="nav" id="nav"><div class="lamp"><i></i></div>
@@ -249,17 +248,48 @@ h2.st{font-size:30px;margin:12px 0 26px}
 </div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),tg=window.Telegram&&window.Telegram.WebApp;
-const D={
-logic:{n:'Логика',q:[
-{q:'«Все люди смертны. Сократ — человек. Следовательно, Сократ смертен». Что это?',o:['Индукция','Дедуктивный силлогизм','Аналогия','Определение'],a:1},
-{q:'Какой закон логики выражает формула «А есть А»?',o:['Закон тождества','Закон непротиворечия','Закон исключённого третьего','Закон достаточного основания'],a:0},
-{q:'Сколько терминов в простом категорическом силлогизме?',o:['Два','Три','Четыре','Пять'],a:1},
-{q:'Какой закон запрещает одновременно утверждать А и не-А?',o:['Закон тождества','Закон непротиворечия','Закон исключённого третьего','Закон достаточного основания'],a:1}]},
-law:{n:'Теория государства и права',q:[
-{q:'Что из перечисленного — признак государства?',o:['Суверенитет','Добровольное членство','Отсутствие аппарата управления','Общность вероисповедания'],a:0},
-{q:'Из каких элементов состоит структура нормы права?',o:['Гипотеза, диспозиция, санкция','Цель, средство, результат','Субъект, объект, действие','Право, обязанность, ответственность'],a:0},
-{q:'Кто разработал классическую теорию разделения властей?',o:['Ш. Монтескье','Т. Гоббс','Н. Макиавелли','Ж.-Ж. Руссо'],a:0},
-{q:'Для какой формы правления характерна выборность главы государства?',o:['Абсолютная монархия','Республика','Теократия','Деспотия'],a:1}]}};
+/* ===== база вопросов =====
+   BANK_URL — где лежит файл с вопросами. Варианты:
+   'questions.json' — файл лежит рядом с приложением (например, в том же репозитории на GitHub Pages);
+   'https://raw.githubusercontent.com/ЛОГИН/РЕПОЗИТОРИЙ/main/questions.json' — прямая ссылка на файл в репозитории. */
+const BANK_URL='questions.json';
+/* встроенные вопросы: используются, пока база не загрузилась и если её не удалось получить */
+const DEFAULT_RAW={"subjects":[{"name":"Логика","icon":"logic","questions":[{"question":"«Все люди смертны. Сократ — человек. Следовательно, Сократ смертен». Что это?","options":["Индукция","Дедуктивный силлогизм","Аналогия","Определение"],"answer":2},{"question":"Какой закон логики выражает формула «А есть А»?","options":["Закон тождества","Закон непротиворечия","Закон исключённого третьего","Закон достаточного основания"],"answer":1},{"question":"Сколько терминов в простом категорическом силлогизме?","options":["Два","Три","Четыре","Пять"],"answer":2},{"question":"Какой закон запрещает одновременно утверждать А и не-А?","options":["Закон тождества","Закон непротиворечия","Закон исключённого третьего","Закон достаточного основания"],"answer":2}]},{"name":"Теория государства и права","icon":"law","questions":[{"question":"Что из перечисленного — признак государства?","options":["Суверенитет","Добровольное членство","Отсутствие аппарата управления","Общность вероисповедания"],"answer":1},{"question":"Из каких элементов состоит структура нормы права?","options":["Гипотеза, диспозиция, санкция","Цель, средство, результат","Субъект, объект, действие","Право, обязанность, ответственность"],"answer":1},{"question":"Кто разработал классическую теорию разделения властей?","options":["Ш. Монтескье","Т. Гоббс","Н. Макиавелли","Ж.-Ж. Руссо"],"answer":1},{"question":"Для какой формы правления характерна выборность главы государства?","options":["Абсолютная монархия","Республика","Теократия","Деспотия"],"answer":2}]}]};
+const LET='АБВГДЕ';
+const ICONS={
+ logic:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-5.4 4.8M12 12l5.4 4.8"/>',
+ law:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7 3 14a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+ history:'<path d="M3 21h18M5 21V10M9.5 21V10M14.5 21V10M19 21V10M2 10l10-6 10 6z"/>',
+ science:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9V3"/><path d="M7.5 15h9"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,f)=>{const a=n%100,b=n%10;return a>10&&a<15?f[2]:b===1?f[0]:b>1&&b<5?f[1]:f[2]};
+/* проверка файла: возвращает {bank, warn}; битые вопросы пропускаются и попадают в warn */
+function parseBank(raw){const warn=[],out=[];
+ const subs=Array.isArray(raw)?raw:raw&&raw.subjects;
+ if(!Array.isArray(subs))throw new Error('в файле нет списка "subjects"');
+ subs.forEach((s,si)=>{
+  const name=s&&typeof s.name==='string'?s.name.trim():'';
+  if(!name){warn.push('Предмет №'+(si+1)+': нет названия ("name")');return}
+  const lb='«'+name+'»';
+  if(!Array.isArray(s.questions)){warn.push('Предмет '+lb+': нет списка "questions"');return}
+  const qs=[];
+  s.questions.forEach((x,qi)=>{const w=m=>warn.push(lb+', вопрос '+(qi+1)+': '+m);
+   if(!x||typeof x.question!=='string'||!x.question.trim())return w('нет текста ("question")');
+   if(!Array.isArray(x.options)||x.options.length<2||x.options.length>LET.length)return w('"options" — от 2 до '+LET.length+' вариантов');
+   const o=x.options.map(v=>String(v==null?'':v).trim());
+   if(o.some(v=>!v))return w('пустой вариант ответа');
+   const a=Number(x.answer);
+   if(!Number.isInteger(a)||a<1||a>o.length)return w('"answer" — номер правильного варианта от 1 до '+o.length);
+   qs.push({q:x.question.trim(),o:o,a:a-1})});
+  if(!qs.length){warn.push('Предмет '+lb+': нет ни одного корректного вопроса');return}
+  out.push({n:name,icon:typeof s.icon==='string'?s.icon:'book',q:qs})});
+ if(!out.length)throw new Error('не найдено ни одного предмета с вопросами');
+ return{bank:out,warn:warn}}
+let B,have='встроенные';
+(function(){try{const c=localStorage.getItem('bank1');if(c){B=parseBank(JSON.parse(c)).bank;have='сохранённые'}}catch(e){B=0}
+ if(!B)B=parseBank(DEFAULT_RAW).bank})();
 let S={sound:true,hide:false},Q={},cur='home';
 try{S.hide=localStorage.getItem('mode')==='hide'}catch(e){}
 try{S.sound=localStorage.getItem('snd')!=='0'}catch(e){}
@@ -286,12 +316,14 @@ function back(){if($('#md').classList.contains('on')){closeM();return}if(cur==='
 $('#t0').onclick=()=>{sfx.tap();hap();go('home',-1)};
 $('#t1').onclick=()=>{sfx.tap();hap();go('set',1)};
 $('#qb0').onclick=back;$('#toHome').onclick=back;
-/* карточки предметов: подсветка при нажатии */
-$$('.card').forEach(c=>{const on=()=>c.classList.add('hot'),off=()=>c.classList.remove('hot');
- c.addEventListener('pointerdown',on);c.addEventListener('pointerleave',off);c.addEventListener('pointercancel',off);
- c.onclick=()=>{on();sfx.go();hap();setTimeout(()=>{start(c.dataset.s);setTimeout(off,600)},320)}});
+/* карточки предметов рисуются из базы вопросов */
+function renderHome(anim){const g=$('#grid');g.classList.toggle('na',!anim);
+ g.innerHTML=B.map((d,i)=>'<button class="card" data-i="'+i+'" style="--i:'+Math.min(i,6)+'"><svg class="i" viewBox="0 0 24 24">'+(ICONS[d.icon]||ICONS.book)+'</svg><div class="row"><div><b>'+esc(d.n)+'</b><small>'+d.q.length+' '+pl(d.q.length,['вопрос','вопроса','вопросов'])+'</small></div><svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div></button>').join('');
+ $$('.card').forEach(c=>{const on=()=>c.classList.add('hot'),off=()=>c.classList.remove('hot');
+  c.addEventListener('pointerdown',on);c.addEventListener('pointerleave',off);c.addEventListener('pointercancel',off);
+  c.onclick=()=>{const d=B[+c.dataset.i];on();sfx.go();hap();setTimeout(()=>{start(d);setTimeout(off,600)},320)}})}
 /* тест */
-function start(s){Q={d:D[s],s:s,hide:S.hide,i:0,ans:D[s].q.map(()=>null),lock:false};render();go('quiz',1)}
+function start(d){Q={d:d,hide:S.hide,i:0,ans:d.q.map(()=>null),lock:false};render();go('quiz',1)}
 const score=()=>Q.ans.reduce((a,k,i)=>a+(k===Q.d.q[i].a?1:0),0),answered=()=>Q.ans.filter(k=>k!==null).length;
 function mark(k,anim){const q=Q.d.q[Q.i],opts=$$('#qb .opt');
  if(Q.hide){opts.forEach((o,j)=>{o.style.animation='none';o.classList.toggle('sel',j===k)});return}
@@ -302,7 +334,7 @@ function upd(){const done=Q.ans[Q.i]!==null,last=Q.i+1===Q.d.q.length;
  $('#nx').disabled=!done;$('#nx').textContent=last?'Показать результат':'Далее';$('#pv').disabled=Q.i===0}
 function render(){const d=Q.d,q=d.q[Q.i],a=Q.ans[Q.i];
  $('#qt').textContent=d.n;$('#qc').textContent=(Q.i+1)+' / '+d.q.length;$('#pb').style.width=((Q.i+(a!==null?1:0))/d.q.length*100)+'%';
- $('#qb').innerHTML='<div class="q">'+q.q+'</div>'+q.o.map((o,k)=>'<button class="opt" style="--i:'+(k+1)+'" data-k="'+k+'"><span class="k">'+'АБВГ'[k]+'</span><span>'+o+'</span></button>').join('');
+ $('#qb').innerHTML='<div class="q">'+esc(q.q)+'</div>'+q.o.map((o,k)=>'<button class="opt" style="--i:'+(k+1)+'" data-k="'+k+'"><span class="k">'+LET[k]+'</span><span>'+esc(o)+'</span></button>').join('');
  $('#qs').scrollTop=0;Q.lock=!Q.hide&&a!==null;if(a!==null)mark(a,false);upd()}
 $('#qb').onclick=e=>{const b=e.target.closest('.opt');if(!b||Q.lock)return;if(!Q.hide)Q.lock=true;
  const q=Q.d.q[Q.i],k=+b.dataset.k;Q.ans[Q.i]=k;mark(k,true);
@@ -327,12 +359,12 @@ function finish(){const n=Q.d.q.length,sc=score(),sk=n-answered(),p=sc/n,rg=$('#
   (function f(t){const k=Math.min((t-t0)/1300,1);$('#rn').textContent=Math.round(p*100*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(f)})(t0)},450)}
 /* мои ответы: все вопросы с отметкой верно / неверно */
 function review(){const n=Q.d.q.length,L=Q.d.q.map((q,i)=>{const k=Q.ans[i],st=k===null?['','без ответа']:k===q.a?['ok','Верно']:['bad','Неверно'];
-  return '<div class="rq"><div class="rn">Вопрос '+(i+1)+'<span class="st-b '+st[0]+'">'+st[1]+'</span></div><div class="q">'+q.q+'</div>'+
-   q.o.map((o,j)=>'<div class="opt'+(j===q.a?' ok':j===k?' bad':' dim')+'"><span class="k">'+'АБВГ'[j]+'</span><span>'+o+'</span>'+(j===k?'<em class="lb">Ваш ответ</em>':j===q.a?'<em class="lb">Правильный</em>':'')+'</div>').join('')+'</div>'});
+  return '<div class="rq"><div class="rn">Вопрос '+(i+1)+'<span class="st-b '+st[0]+'">'+st[1]+'</span></div><div class="q">'+esc(q.q)+'</div>'+
+   q.o.map((o,j)=>'<div class="opt'+(j===q.a?' ok':j===k?' bad':' dim')+'"><span class="k">'+LET[j]+'</span><span>'+esc(o)+'</span>'+(j===k?'<em class="lb">Ваш ответ</em>':j===q.a?'<em class="lb">Правильный</em>':'')+'</div>').join('')+'</div>'});
  $('#rl').innerHTML=L.join('');$('#rc').textContent=score()+' из '+n+' верно';$('#rs').scrollTop=0}
 $('#rev0').onclick=()=>{sfx.tap();hap();review();go('rev',1)};
 $('#rb0').onclick=back;$('#rb1').onclick=back;
-$('#again').onclick=()=>{sfx.go();hap();start(Q.s);setTimeout(()=>{},0)};
+$('#again').onclick=()=>{sfx.go();hap();start(Q.d)};
 /* настройки: звук */
 function paintSw(){$('#sw').classList.toggle('on',S.sound)}
 $('#row').onclick=()=>{S.sound=!S.sound;try{localStorage.setItem('snd',S.sound?'1':'0')}catch(e){}paintSw();hap();if(S.sound)sfx.tog()};
@@ -341,5 +373,22 @@ paintSw();
 function paintMo(){$$('.mo').forEach(b=>b.classList.toggle('on',(b.dataset.m==='hide')===S.hide))}
 $$('.mo').forEach(b=>b.onclick=()=>{const h=b.dataset.m==='hide';if(h===S.hide)return;S.hide=h;try{localStorage.setItem('mode',h?'hide':'show')}catch(e){}paintMo();hap();sfx.tog()});
 paintMo();
+/* загрузка базы вопросов */
+const bsSet=(t,w)=>{$('#bs').innerHTML=esc(t)+(w&&w.length?'<br>'+w.slice(0,3).map(esc).join('<br>')+(w.length>3?'<br>…и ещё '+(w.length-3):''):'')};
+async function loadBank(){const row=$('#bank');row.classList.add('ld');bsSet('Загрузка…');
+ try{const ctrl=new AbortController(),tm=setTimeout(()=>ctrl.abort(),10000);
+  const r=await fetch(BANK_URL+(BANK_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-cache',signal:ctrl.signal});clearTimeout(tm);
+  if(!r.ok)throw new Error('ответ сервера '+r.status);
+  const txt=await r.text();let raw;try{raw=JSON.parse(txt)}catch(e){throw new Error('в файле ошибка JSON ('+e.message+')')}
+  const res=parseBank(raw),same=JSON.stringify(res.bank)===JSON.stringify(B);
+  B=res.bank;have='сохранённые';try{localStorage.setItem('bank1',txt)}catch(e){}
+  if(!same)renderHome(false);
+  const n=B.reduce((a,d)=>a+d.q.length,0);
+  bsSet('Загружено · '+B.length+' '+pl(B.length,['предмет','предмета','предметов'])+', '+n+' '+pl(n,['вопрос','вопроса','вопросов'])+(res.warn.length?' · пропущено: '+res.warn.length:''),res.warn);
+ }catch(e){const why=e.name==='AbortError'?'нет ответа от сервера':e instanceof TypeError?'нет соединения':e.message;
+  bsSet('Не удалось обновить: '+why+'. Используются '+have+' вопросы')}
+ row.classList.remove('ld')}
+$('#bank').onclick=()=>{if($('#bank').classList.contains('ld'))return;hap();sfx.tap();loadBank()};
+renderHome(true);loadBank();
 requestAnimationFrame(()=>$('#home').classList.add('on'));
 </script></body></html>

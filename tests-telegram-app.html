@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Tests</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#070a09;--g:#5ff0a8;--g2:#2bd488;--tx:#f3f6f4;--mu:#8c9792;--br:rgba(255,255,255,.1);--e:cubic-bezier(.2,.9,.25,1);--gl:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,"SF Pro Display",Inter,Roboto,"Segoe UI",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{position:relative;max-width:480px;height:100dvh;margin:auto;overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);background:radial-gradient(circle,rgba(43,212,136,.5),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:380px;height:380px;left:-170px;top:-130px}
+.bg i:nth-child(2){width:340px;height:340px;right:-170px;top:-100px;animation-delay:-5s;opacity:.7}
+.bg i:nth-child(3){width:440px;height:300px;left:5%;bottom:-210px;animation-delay:-9s;opacity:.5}
+.bg svg{position:absolute;inset:0;width:100%;height:100%}
+@keyframes drift{to{transform:translate(40px,30px) scale(1.15)}}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 26px) 18px 120px;opacity:0;pointer-events:none;filter:blur(8px);transform:translateX(calc(var(--d,1)*44px)) scale(.97);transition:opacity .45s var(--e),transform .55s var(--e),filter .45s var(--e);z-index:2}
+.screen.out{transform:translateX(calc(var(--d,1)*-44px)) scale(.97)}
+.screen.on{opacity:1;pointer-events:auto;filter:none;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes orb{from{transform:rotate(-24deg)}to{transform:rotate(-6deg)}}
+.hero{position:relative;height:150px;display:grid;place-items:center;margin-top:12px}
+.hero .cap{width:112px;height:112px;stroke:#9ff5c9;fill:none;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(95,240,168,.55));animation:float 5s ease-in-out infinite;position:relative}
+.hero .orb{position:absolute;width:260px;height:120px;stroke:rgba(95,240,168,.4);fill:none;animation:orb 7s ease-in-out infinite alternate}
+h1{text-align:center;font-size:32px;font-weight:700;letter-spacing:-.5px;margin-top:20px}
+.sub{text-align:center;color:var(--mu);font-size:17px;line-height:1.35;margin:10px auto 0;max-width:260px}
+.on .hero,.on h1,.on .sub{animation:rise .7s var(--e) both}.on h1{animation-delay:.08s}.on .sub{animation-delay:.16s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:34px}
+.card{position:relative;min-height:132px;padding:16px 14px 14px;border-radius:24px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--gl);border:1px solid var(--br);backdrop-filter:blur(10px);transition:transform .35s var(--e),box-shadow .35s,border-color .35s,background .35s}
+.on .card{animation:rise .65s var(--e) both;animation-delay:calc(var(--i)*90ms + 240ms)}
+.card .i{width:38px;height:38px;stroke:var(--g);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(95,240,168,.5))}
+.card .row{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:14px}
+.card b{font-weight:500;font-size:16px;line-height:1.2;display:block}
+.card small{color:var(--mu);font-size:12px;margin-top:5px;display:block}
+.card .ch{width:18px;height:18px;flex:none;stroke:var(--mu);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:.3s}
+.card.hot{transform:scale(.97);border-color:rgba(95,240,168,.8);background:linear-gradient(145deg,rgba(95,240,168,.24),rgba(95,240,168,.04));box-shadow:0 0 0 1px rgba(95,240,168,.3),0 0 36px rgba(95,240,168,.42),inset 0 0 30px rgba(95,240,168,.15)}
+.card.hot .ch{stroke:var(--g);transform:translateX(4px)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;overflow:hidden;background:linear-gradient(to top,rgba(7,10,9,.96) 55%,rgba(7,10,9,.6));border-top:1px solid rgba(95,240,168,.14);backdrop-filter:blur(16px);z-index:5;transition:transform .55s var(--e)}
+.nav.hide{transform:translateY(110%)}
+.nav .ind{position:absolute;bottom:-34px;left:0;width:50%;height:80px;background:radial-gradient(ellipse at center,rgba(43,212,136,.4),transparent 70%);transition:transform .55s var(--e)}
+.nav.s .ind{transform:translateX(100%)}
+.tab{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mu);font-size:17px;transition:color .4s}
+.tab svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:.4s}
+.tab.on{color:var(--g)}.tab.on svg{filter:drop-shadow(0 0 8px var(--g));transform:scale(1.08)}
+.top{display:flex;align-items:center;gap:12px}
+.back{width:44px;height:44px;border-radius:15px;background:var(--gl);border:1px solid var(--br);display:grid;place-items:center;transition:transform .2s}
+.back:active{transform:scale(.9)}
+.back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ttl{flex:1;font-weight:600;font-size:17px;line-height:1.2}.cnt{color:var(--mu);font-size:15px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:20px 0 26px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--g2),var(--g));box-shadow:0 0 14px var(--g);transition:width .7s var(--e)}
+.q{font-size:22px;font-weight:600;line-height:1.3;margin-bottom:24px;animation:rise .55s var(--e) both}
+.opt{width:100%;text-align:left;display:flex;align-items:center;gap:14px;padding:15px 16px;margin-bottom:12px;border-radius:20px;font-size:16px;line-height:1.3;background:var(--gl);border:1px solid var(--br);animation:rise .55s var(--e) both;animation-delay:calc(var(--i)*80ms);transition:transform .2s,border-color .3s,box-shadow .3s,background .3s,opacity .3s}
+.opt:active{transform:scale(.98)}
+.opt .k{width:30px;height:30px;flex:none;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:13px;color:var(--mu)}
+.opt.ok{border-color:var(--g);background:rgba(95,240,168,.16);box-shadow:0 0 28px rgba(95,240,168,.38)}
+.opt.ok .k{background:var(--g);color:#04170e}
+.opt.bad{border-color:#ff6b7a;background:rgba(255,107,122,.13);box-shadow:0 0 26px rgba(255,107,122,.3);animation:shake .4s}
+.opt.dim{opacity:.4}
+.btn{width:100%;padding:17px;border-radius:20px;font-weight:600;font-size:17px;color:#04170e;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 0 30px rgba(95,240,168,.4);margin-top:8px;transition:transform .2s}
+.btn:active{transform:scale(.97)}
+.btn.gh{color:var(--tx);background:var(--gl);border:1px solid var(--br);box-shadow:none}
+#nx{display:none}#nx.show{display:block;animation:rise .5s var(--e) both}
+.res{text-align:center;padding-top:30px}
+.ring{position:relative;width:190px;height:190px;margin:0 auto 26px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+#rg{stroke:var(--g);stroke-dasharray:339.3;stroke-dashoffset:339.3;filter:drop-shadow(0 0 8px var(--g));transition:stroke-dashoffset 1.4s var(--e)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:700}
+.res h2{font-size:26px;margin-bottom:8px}.res p{color:var(--mu);margin-bottom:30px}
+.on .res>*{animation:rise .6s var(--e) both}
+h2.st{font-size:30px;margin:12px 0 26px}
+.set{display:flex;align-items:center;gap:14px;width:100%;padding:18px 16px;border-radius:22px;background:var(--gl);border:1px solid var(--br);text-align:left}
+.on .set{animation:rise .6s var(--e) .15s both}
+.set svg{width:30px;height:30px;stroke:var(--g);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(95,240,168,.5))}
+.set div{flex:1}.set b{font-weight:500;font-size:17px;display:block}.set small{color:var(--mu);font-size:13px}
+.sw{position:relative;width:56px;height:32px;border-radius:32px;background:rgba(255,255,255,.12);transition:background .35s,box-shadow .35s;flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .4s var(--e)}
+.sw.on{background:var(--g2);box-shadow:0 0 18px rgba(95,240,168,.5)}.sw.on i{transform:translateX(24px)}
+.ver{text-align:center;color:var(--mu);font-size:13px;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i>
+<svg viewBox="0 0 400 800" preserveAspectRatio="none" fill="none" stroke="rgba(95,240,168,.28)" stroke-width="1.2"><path d="M0 190C60 190 110 120 150 60 175 28 195 10 215 0"/><path d="M400 130C340 100 300 125 262 72 245 48 240 22 244 0"/><path d="M0 770C100 770 165 705 260 695 340 686 380 645 400 600"/></svg></div>
+<div id="app">
+<section class="screen" id="home">
+ <div class="hero">
+  <svg class="orb" viewBox="0 0 260 120"><ellipse cx="130" cy="60" rx="124" ry="38"/></svg>
+  <svg class="cap" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.6V15c0 1.8 2.7 3.4 6 3.4s6-1.6 6-3.4v-4.4"/><path d="M22 8v6.5"/><circle cx="22" cy="15.6" r=".9"/></svg>
+ </div>
+ <h1>Выберите предмет</h1>
+ <p class="sub">Пройдите тест и проверьте свои знания</p>
+ <div class="grid">
+  <button class="card" data-s="logic" style="--i:0">
+   <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-5.4 4.8M12 12l5.4 4.8"/></svg>
+   <div class="row"><div><b>Логика</b><small>4 вопроса</small></div><svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+  </button>
+  <button class="card" data-s="law" style="--i:1">
+   <svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7 3 14a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg>
+   <div class="row"><div><b>Теория государства и права</b><small>4 вопроса</small></div><svg class="ch" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></div>
+  </button>
+ </div>
+</section>
+
+<section class="screen" id="quiz">
+ <div class="top"><button class="back" id="qb0"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="ttl" id="qt"></div><div class="cnt" id="qc"></div></div>
+ <div class="bar"><i id="pb"></i></div>
+ <div id="qb"></div>
+ <button class="btn" id="nx">Далее</button>
+</section>
+
+<section class="screen" id="res">
+ <div class="res">
+  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="rgba(255,255,255,.08)"/><circle id="rg" cx="60" cy="60" r="54"/></svg><b id="rn">0</b></div>
+  <h2 id="rh"></h2><p id="rp"></p>
+  <button class="btn" id="again">Пройти ещё раз</button>
+  <button class="btn gh" id="toHome">К предметам</button>
+ </div>
+</section>
+
+<section class="screen" id="set">
+ <h2 class="st">Настройки</h2>
+ <button class="set" id="row">
+  <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  <div><b>Звук</b><small>Звуки нажатий и ответов</small></div>
+  <span class="sw on" id="sw"><i></i></span>
+ </button>
+ <p class="ver">Tests · версия 1.0</p>
+</section>
+
+<nav class="nav" id="nav"><div class="ind"></div>
+ <button class="tab on" id="t0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Тесты</button>
+ <button class="tab" id="t1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</button>
+</nav>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),tg=window.Telegram&&window.Telegram.WebApp;
+const D={
+logic:{n:'Логика',q:[
+{q:'«Все люди смертны. Сократ — человек. Следовательно, Сократ смертен». Что это?',o:['Индукция','Дедуктивный силлогизм','Аналогия','Определение'],a:1},
+{q:'Какой закон логики выражает формула «А есть А»?',o:['Закон тождества','Закон непротиворечия','Закон исключённого третьего','Закон достаточного основания'],a:0},
+{q:'Сколько терминов в простом категорическом силлогизме?',o:['Два','Три','Четыре','Пять'],a:1},
+{q:'Какой закон запрещает одновременно утверждать А и не-А?',o:['Закон тождества','Закон непротиворечия','Закон исключённого третьего','Закон достаточного основания'],a:1}]},
+law:{n:'Теория государства и права',q:[
+{q:'Что из перечисленного — признак государства?',o:['Суверенитет','Добровольное членство','Отсутствие аппарата управления','Общность вероисповедания'],a:0},
+{q:'Из каких элементов состоит структура нормы права?',o:['Гипотеза, диспозиция, санкция','Цель, средство, результат','Субъект, объект, действие','Право, обязанность, ответственность'],a:0},
+{q:'Кто разработал классическую теорию разделения властей?',o:['Ш. Монтескье','Т. Гоббс','Н. Макиавелли','Ж.-Ж. Руссо'],a:0},
+{q:'Для какой формы правления характерна выборность главы государства?',o:['Абсолютная монархия','Республика','Теократия','Деспотия'],a:1}]}};
+let S={sound:true},Q={},cur='home';
+try{S.sound=localStorage.getItem('snd')!=='0'}catch(e){}
+try{tg.ready();tg.expand();tg.setHeaderColor('#070a09');tg.setBackgroundColor('#070a09');tg.BackButton.onClick(()=>back())}catch(e){}
+/* звук: тоны через WebAudio, файлы не нужны */
+let AC;
+function tone(f,d,t,v,at,f2){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(at||0);o.type=t||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.07,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.03)}catch(e){}}
+const sfx={tap:()=>tone(520,.09,'sine',.07,0,720),go:()=>tone(280,.28,'sine',.07,0,760),ok:()=>{tone(660,.12,'triangle',.08);tone(990,.22,'triangle',.08,.1)},bad:()=>tone(230,.28,'sawtooth',.045,0,130),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.07,i*.11)),tog:()=>{tone(700,.1,'sine',.07);tone(1000,.14,'sine',.07,.09)}};
+const hap=t=>{try{t?tg.HapticFeedback.notificationOccurred(t):tg.HapticFeedback.impactOccurred('light')}catch(e){}};
+/* переходы между экранами */
+function go(n,d){if(n===cur)return;d=d||1;const a=$('#'+cur),b=$('#'+n);a.style.setProperty('--d',d);b.style.setProperty('--d',d);a.classList.remove('on');a.classList.add('out');b.classList.remove('out');b.classList.add('on');cur=n;
+ const main=n==='home'||n==='set';$('#nav').classList.toggle('hide',!main);
+ if(main){$('#nav').classList.toggle('s',n==='set');$('#t0').classList.toggle('on',n==='home');$('#t1').classList.toggle('on',n==='set')}
+ try{main?tg.BackButton.hide():tg.BackButton.show()}catch(e){}}
+function back(){if(cur==='quiz'||cur==='res'){sfx.tap();go('home',-1)}}
+$('#t0').onclick=()=>{sfx.tap();hap();go('home',-1)};
+$('#t1').onclick=()=>{sfx.tap();hap();go('set',1)};
+$('#qb0').onclick=back;$('#toHome').onclick=back;
+/* карточки предметов: подсветка при нажатии */
+$$('.card').forEach(c=>{const on=()=>c.classList.add('hot'),off=()=>c.classList.remove('hot');
+ c.addEventListener('pointerdown',on);c.addEventListener('pointerleave',off);c.addEventListener('pointercancel',off);
+ c.onclick=()=>{on();sfx.go();hap();setTimeout(()=>{start(c.dataset.s);setTimeout(off,600)},320)}});
+/* тест */
+function start(s){Q={d:D[s],s:s,i:0,sc:0,lock:false};render();go('quiz',1)}
+function render(){const d=Q.d,q=d.q[Q.i];Q.lock=false;
+ $('#qt').textContent=d.n;$('#qc').textContent=(Q.i+1)+' / '+d.q.length;$('#pb').style.width=(Q.i/d.q.length*100)+'%';
+ $('#nx').classList.remove('show');
+ $('#qb').innerHTML='<div class="q">'+q.q+'</div>'+q.o.map((o,k)=>'<button class="opt" style="--i:'+(k+1)+'" data-k="'+k+'"><span class="k">'+'АБВГ'[k]+'</span><span>'+o+'</span></button>').join('')}
+$('#qb').onclick=e=>{const b=e.target.closest('.opt');if(!b||Q.lock)return;Q.lock=true;
+ const q=Q.d.q[Q.i],k=+b.dataset.k,opts=$$('#qb .opt');
+ opts.forEach((o,j)=>{o.style.animation='none';if(j!==k&&j!==q.a)o.classList.add('dim')});
+ opts[q.a].classList.add('ok');
+ if(k===q.a){Q.sc++;sfx.ok();hap('success')}else{void b.offsetWidth;b.style.animation='';b.classList.add('bad');sfx.bad();hap('error')}
+ $('#pb').style.width=((Q.i+1)/Q.d.q.length*100)+'%';
+ $('#nx').textContent=Q.i+1<Q.d.q.length?'Далее':'Показать результат';$('#nx').classList.add('show')};
+$('#nx').onclick=()=>{sfx.tap();hap();if(Q.i+1<Q.d.q.length){Q.i++;render()}else finish()};
+function finish(){const n=Q.d.q.length,p=Q.sc/n,rg=$('#rg');
+ $('#rh').textContent=p===1?'Отлично!':p>=.5?'Хороший результат':'Стоит повторить';
+ $('#rp').textContent='Правильных ответов: '+Q.sc+' из '+n;$('#rn').textContent='0%';
+ rg.style.transition='none';rg.style.strokeDashoffset=339.3;void rg.getBoundingClientRect();rg.style.transition='';
+ go('res',1);p>=.5?sfx.win():sfx.bad();hap(p>=.5?'success':'error');
+ setTimeout(()=>{rg.style.strokeDashoffset=339.3*(1-p);const t0=performance.now();
+  (function f(t){const k=Math.min((t-t0)/1300,1);$('#rn').textContent=Math.round(p*100*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(f)})(t0)},450)}
+$('#again').onclick=()=>{sfx.go();hap();start(Q.s);setTimeout(()=>{},0)};
+/* настройки: звук */
+function paintSw(){$('#sw').classList.toggle('on',S.sound)}
+$('#row').onclick=()=>{S.sound=!S.sound;try{localStorage.setItem('snd',S.sound?'1':'0')}catch(e){}paintSw();hap();if(S.sound)sfx.tog()};
+paintSw();
+requestAnimationFrame(()=>$('#home').classList.add('on'));
+</script></body></html>

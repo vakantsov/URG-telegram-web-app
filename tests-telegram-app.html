@@ -11,8 +11,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #app{position:relative;max-width:480px;height:100dvh;margin:auto;overflow:hidden}
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .bg i{position:absolute;border-radius:50%;filter:blur(70px);background:radial-gradient(circle,rgba(43,212,136,.5),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
-.bg i:nth-child(1){width:380px;height:380px;left:-170px;top:-130px}
-.bg i:nth-child(2){width:340px;height:340px;right:-170px;top:-100px;animation-delay:-5s;opacity:.7}
+.bg i:nth-child(1){width:380px;height:380px;left:-170px;top:-40px}
+.bg i:nth-child(2){width:340px;height:340px;right:-170px;top:-20px;animation-delay:-5s;opacity:.7}
+.bg::after{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(#070a09,rgba(7,10,9,.8) 30%,rgba(7,10,9,0))}
 .bg i:nth-child(3){width:440px;height:300px;left:5%;bottom:-210px;animation-delay:-9s;opacity:.5}
 .bg svg{position:absolute;inset:0;width:100%;height:100%}
 @keyframes drift{to{transform:translate(40px,30px) scale(1.15)}}
@@ -41,11 +42,16 @@ h1{text-align:center;font-size:32px;font-weight:700;letter-spacing:-.5px;margin-
 .card.hot .ch{stroke:var(--g);transform:translateX(4px)}
 .nav{position:absolute;left:0;right:0;bottom:0;height:calc(84px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:flex;overflow:hidden;background:linear-gradient(to top,rgba(7,10,9,.96) 55%,rgba(7,10,9,.6));border-top:1px solid rgba(95,240,168,.14);backdrop-filter:blur(16px);z-index:5;transition:transform .55s var(--e)}
 .nav.hide{transform:translateY(110%)}
-.nav .ind{position:absolute;bottom:-34px;left:0;width:50%;height:80px;background:radial-gradient(ellipse at center,rgba(43,212,136,.4),transparent 70%);transition:transform .55s var(--e)}
-.nav.s .ind{transform:translateX(100%)}
-.tab{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mu);font-size:17px;transition:color .4s}
+.lamp{position:absolute;top:0;left:0;width:50%;height:80px;display:flex;justify-content:center;pointer-events:none;transition:transform .6s var(--e)}
+.lamp::before{content:"";position:absolute;top:0;width:220px;height:80px;background:radial-gradient(ellipse at 50% 0,rgba(95,240,168,.32),transparent 70%)}
+.lamp i{position:relative;width:100px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);box-shadow:0 0 14px 2px rgba(95,240,168,.75)}
+.nav.s .lamp{transform:translateX(100%)}
+.tab{flex:1;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mu);font-size:17px;transition:color .4s,text-shadow .4s}
+.tab::before{content:"";position:absolute;z-index:-1;inset:15px 14px;border-radius:24px;background:radial-gradient(ellipse at 50% 40%,rgba(95,240,168,.22),rgba(95,240,168,.05) 70%);border:1px solid rgba(95,240,168,.28);opacity:0;transform:scale(.82);transition:opacity .5s var(--e),transform .55s var(--e)}
+.tab.on::before{opacity:1;transform:none;animation:br 3.4s ease-in-out infinite}
+@keyframes br{0%,100%{box-shadow:0 0 18px rgba(95,240,168,.2),inset 0 0 14px rgba(95,240,168,.1)}50%{box-shadow:0 0 28px rgba(95,240,168,.38),inset 0 0 22px rgba(95,240,168,.18)}}
 .tab svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:.4s}
-.tab.on{color:var(--g)}.tab.on svg{filter:drop-shadow(0 0 8px var(--g));transform:scale(1.08)}
+.tab.on{color:var(--g);text-shadow:0 0 14px rgba(95,240,168,.55)}.tab.on svg{filter:drop-shadow(0 0 3px rgba(95,240,168,.9)) drop-shadow(0 0 12px rgba(95,240,168,.55));transform:scale(1.08)}
 .top{display:flex;align-items:center;gap:12px}
 .back{width:44px;height:44px;border-radius:15px;background:var(--gl);border:1px solid var(--br);display:grid;place-items:center;transition:transform .2s}
 .back:active{transform:scale(.9)}
@@ -132,7 +138,7 @@ h2.st{font-size:30px;margin:12px 0 26px}
  <p class="ver">Tests · версия 1.0</p>
 </section>
 
-<nav class="nav" id="nav"><div class="ind"></div>
+<nav class="nav" id="nav"><div class="lamp"><i></i></div>
  <button class="tab on" id="t0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>Тесты</button>
  <button class="tab" id="t1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</button>
 </nav>
@@ -153,6 +159,7 @@ law:{n:'Теория государства и права',q:[
 let S={sound:true},Q={},cur='home';
 try{S.sound=localStorage.getItem('snd')!=='0'}catch(e){}
 try{tg.ready();tg.expand();tg.setHeaderColor('#070a09');tg.setBackgroundColor('#070a09');tg.BackButton.onClick(()=>back())}catch(e){}
+try{tg.setBottomBarColor('#070a09')}catch(e){}
 /* звук: тоны через WebAudio, файлы не нужны */
 let AC;
 function tone(f,d,t,v,at,f2){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(at||0);o.type=t||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.07,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.03)}catch(e){}}

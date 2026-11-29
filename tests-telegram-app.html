@@ -157,6 +157,23 @@ h2.st{font-size:30px;margin:12px 0 26px}
 .grid.na .card{animation:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .set.ld>svg{animation:spin 1s linear infinite}
+/* Компактные раскрывающиеся настройки */
+.setting-group{margin-top:10px;border:1px solid var(--br);border-radius:21px;background:var(--gl);overflow:hidden}
+.setting-head{width:100%;display:flex;align-items:center;gap:12px;padding:14px 15px;text-align:left}
+.setting-head-icon{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:11px;background:rgba(var(--gr),.12);color:var(--g)}
+.setting-head-icon svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.setting-head-copy{flex:1;min-width:0}
+.setting-head-copy b{display:block;font-size:15px;font-weight:600}
+.setting-head-copy small{display:block;color:var(--mu);font-size:12px;margin-top:3px}
+.setting-chevron{width:19px;height:19px;flex:none;stroke:var(--mu);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--e)}
+.setting-group.open .setting-chevron{transform:rotate(180deg)}
+.setting-panel{max-height:0;overflow:hidden;opacity:0;transition:max-height .35s var(--e),opacity .25s ease}
+.setting-group.open .setting-panel{max-height:260px;opacity:1}
+.setting-panel-inner{padding:0 14px 14px}
+.setting-panel .ths{margin-top:0;gap:9px}
+.setting-panel .th,.setting-panel .mo{padding:11px 8px 10px;gap:7px;border-radius:15px;font-size:13px}
+.setting-panel .sp{width:34px;height:34px}
+.setting-panel .sp svg{width:18px;height:18px}
 #bank{margin-top:12px}#bs{display:block;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 
@@ -234,17 +251,36 @@ h2.st{font-size:30px;margin:12px 0 26px}
 
 <section class="screen" id="set">
  <h2 class="st">Настройки</h2>
- <button class="set" id="row"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Звук</b><small>Звуки нажатий и ответов</small></div><span class="sw on" id="sw"><i></i></span></button>
- <div class="blk"><div class="bh"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg><div><b>Режим тестирования</b><small>Как показывать ответы</small></div></div>
- <div class="ths"><button class="mo" data-m="show" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Показывать<small>ответ сразу</small></button>
- <button class="mo" data-m="hide" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg></span>Скрывать<small>итог в конце</small></button></div></div>
- <div class="blk"><div class="bh"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.2" r="1"/><circle cx="14.5" cy="7.2" r="1"/></svg><div><b>Тема</b><small>Цвет оформления</small></div></div>
- <div class="ths"><button class="th" data-t="themis" style="--a:#aab8ff;--b:#5568ff"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Фемида</button>
- <button class="th" data-t="sunset" style="--a:#ffbf94;--b:#f4707e"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Алый закат</button>
- <button class="th" data-t="emerald" style="--a:#5ff0a8;--b:#2bd488"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Изумруд</button>
- <button class="th" data-t="tiffany" style="--a:#81d8d0;--b:#0abab5"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Тиффани</button></div></div>
+ <button class="set" id="row" aria-label="Включить или выключить звук"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><div><b>Звук</b><small>Звуки нажатий и ответов</small></div><span class="sw on" id="sw"><i></i></span></button>
+ <button class="set" id="vibRow" aria-label="Включить или выключить вибрацию"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M1 10v4M20 8v8M23 10v4"/></svg><div><b>Вибрация</b><small>Тактильный отклик при нажатиях</small></div><span class="sw on" id="vibSw"><i></i></span></button>
+
+ <div class="setting-group" id="modeGroup">
+  <button class="setting-head" id="modeToggle" aria-expanded="false" aria-controls="modePanel">
+   <span class="setting-head-icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
+   <span class="setting-head-copy"><b>Режим тестирования</b><small id="modeSummary">Показывать ответ сразу</small></span>
+   <svg class="setting-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="setting-panel" id="modePanel"><div class="setting-panel-inner">
+   <div class="ths"><button class="mo" data-m="show" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Показывать<small>ответ сразу</small></button>
+   <button class="mo" data-m="hide" style="--a:var(--g);--b:var(--g2)"><span class="sp"><svg viewBox="0 0 24 24"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg></span>Скрывать<small>итог в конце</small></button></div>
+  </div></div>
+ </div>
+
+ <div class="setting-group" id="themeGroup">
+  <button class="setting-head" id="themeToggle" aria-expanded="false" aria-controls="themePanel">
+   <span class="setting-head-icon"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.2" r="1"/><circle cx="14.5" cy="7.2" r="1"/></svg></span>
+   <span class="setting-head-copy"><b>Тема оформления</b><small id="themeSummary">Фемида</small></span>
+   <svg class="setting-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="setting-panel" id="themePanel"><div class="setting-panel-inner">
+   <div class="ths"><button class="th" data-t="themis" style="--a:#aab8ff;--b:#5568ff"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Фемида</button>
+   <button class="th" data-t="sunset" style="--a:#ffbf94;--b:#f4707e"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Алый закат</button>
+   <button class="th" data-t="emerald" style="--a:#5ff0a8;--b:#2bd488"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Изумруд</button>
+   <button class="th" data-t="tiffany" style="--a:#81d8d0;--b:#0abab5"><span class="sp"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg></span>Тиффани</button></div>
+  </div></div>
+ </div>
  <button class="set" id="bank"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/></svg><div><b>Обновить базу данных</b><small id="bs">Ещё не загружена</small></div></button>
- <p class="ver">Tests · версия 2.0</p>
+ <p class="ver">Tests · версия 2.1</p>
 </section>
 
 <nav class="nav" id="nav"><div class="lamp"><i></i></div>
@@ -275,6 +311,7 @@ let selected={subjectId:null,moduleId:null,topicId:null};
 let Q={},cur='home',S={sound:true,hide:false};
 try{S.hide=localStorage.getItem('mode')==='hide'}catch(e){}
 try{S.sound=localStorage.getItem('snd')!=='0'}catch(e){}
+S.vibration=true;try{S.vibration=localStorage.getItem('vib')!=='0'}catch(e){}
 try{tg.ready();tg.expand();tg.BackButton.onClick(()=>back())}catch(e){}
 
 /* Темы оформления */
@@ -283,13 +320,13 @@ function theme(t,save){document.documentElement.dataset.t=t;$$('.th').forEach(b=
  try{tg.setHeaderColor(TH[t])}catch(e){}try{tg.setBackgroundColor(TH[t])}catch(e){}try{tg.setBottomBarColor(TH[t])}catch(e){}
  if(save)try{localStorage.setItem('thm2',t)}catch(e){}}
 let T='themis';try{T=localStorage.getItem('thm2')||'themis'}catch(e){}theme(TH[T]?T:'themis');
-$$('.th').forEach(b=>b.onclick=()=>{if(b.dataset.t===document.documentElement.dataset.t)return;theme(b.dataset.t,true);hap();sfx.tog()});
+/* Обработчики выбора темы назначаются в блоке настроек ниже. */
 
 /* Звуки */
 let AC;
 function tone(f,d,t,v,at,f2){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+(at||0);o.type=t||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.07,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+.03)}catch(e){}}
 const sfx={tap:()=>tone(520,.09,'sine',.07,0,720),go:()=>tone(280,.28,'sine',.07,0,760),ok:()=>{tone(660,.12,'triangle',.08);tone(990,.22,'triangle',.08,.1)},bad:()=>tone(230,.28,'sawtooth',.045,0,130),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.07,i*.11)),tog:()=>{tone(700,.1,'sine',.07);tone(1000,.14,'sine',.07,.09)}};
-const hap=t=>{try{t?tg.HapticFeedback.notificationOccurred(t):tg.HapticFeedback.impactOccurred('light')}catch(e){}};
+const hap=t=>{if(!S.vibration||!tg||!tg.HapticFeedback)return;try{t?tg.HapticFeedback.notificationOccurred(t):tg.HapticFeedback.impactOccurred('light')}catch(e){}};
 
 /* Переходы между экранами */
 function go(n,d){if(n===cur)return;d=d||1;if(n==='modules')renderModules(findSubject(selected.subjectId));if(n==='topics')renderTopics(findModule(findSubject(selected.subjectId),selected.moduleId));if(n==='topic')renderTopic();const a=$('#'+cur),b=$('#'+n);if(!a||!b)return;a.style.setProperty('--d',d);b.style.setProperty('--d',d);a.classList.remove('on');a.classList.add('out');b.classList.remove('out');b.classList.add('on');cur=n;
@@ -369,8 +406,15 @@ $('#again').onclick=()=>{sfx.go();hap();Q.i=0;Q.ans=Q.d.q.map(()=>null);Q.lock=f
 /* Настройки */
 function paintSw(){$('#sw').classList.toggle('on',S.sound)}
 $('#row').onclick=()=>{S.sound=!S.sound;try{localStorage.setItem('snd',S.sound?'1':'0')}catch(e){}paintSw();hap();if(S.sound)sfx.tog()};paintSw();
-function paintMo(){$$('.mo').forEach(b=>b.classList.toggle('on',(b.dataset.m==='hide')===S.hide))}
+function paintVib(){$('#vibSw').classList.toggle('on',S.vibration)}
+$('#vibRow').onclick=()=>{S.vibration=!S.vibration;try{localStorage.setItem('vib',S.vibration?'1':'0')}catch(e){}paintVib();if(S.vibration)hap();if(S.sound)sfx.tog()};paintVib();
+function paintMo(){$$('.mo').forEach(b=>b.classList.toggle('on',(b.dataset.m==='hide')===S.hide));$('#modeSummary').textContent=S.hide?'Скрывать ответ до конца теста':'Показывать ответ сразу'}
 $$('.mo').forEach(b=>b.onclick=()=>{const h=b.dataset.m==='hide';if(h===S.hide)return;S.hide=h;try{localStorage.setItem('mode',h?'hide':'show')}catch(e){}paintMo();hap();sfx.tog()});paintMo();
+const THEME_NAMES={themis:'Фемида',sunset:'Алый закат',emerald:'Изумруд',tiffany:'Тиффани'};
+function paintThemeSummary(){$('#themeSummary').textContent=THEME_NAMES[document.documentElement.dataset.t]||'Фемида'}
+$$('.th').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t===document.documentElement.dataset.t)return;theme(b.dataset.t,true);paintThemeSummary();hap();sfx.tog()}));paintThemeSummary();
+function setupAccordion(groupId,toggleId){const group=$('#'+groupId),toggle=$('#'+toggleId);toggle.onclick=()=>{const open=group.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));hap()}}
+setupAccordion('modeGroup','modeToggle');setupAccordion('themeGroup','themeToggle');
 
 /* Загрузка и проверка JSON-файлов */
 function validateStructure(raw){if(!raw||!Array.isArray(raw.subjects))throw new Error('в structure.json должен быть массив subjects');const ids=new Set();

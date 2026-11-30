@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru" data-theme="themis">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#02030f">
+  <meta name="description" content="Учебный кабинет: предметы, тематические разделы и профильные органы экономического анализа.">
+  <title>Учебный кабинет</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#02030f; --bgr:2,3,15; --g2-rgb:61,78,255; --g:#a9b7ff; --g2:#3d4eff; --gr:169,183,255;
+      --gh:#e6eaff; --on:#050830; --tx:#eef1ff; --mu:#8f98c8;
+      --br:rgba(150,165,255,.17); --gl:linear-gradient(145deg,rgba(150,168,255,.11),rgba(90,110,255,.03));
+      --e:cubic-bezier(.2,.9,.25,1);
+    }
+    :root[data-theme="sunset"] {--bg:#170b17;--bgr:23,11,23;--g2-rgb:244,112,126;--g:#ffbf94;--g2:#f4707e;--gr:255,191,148;--gh:#ffe3cc;--on:#3a1410;--tx:#fff5ef;--mu:#c9aab0;--br:rgba(255,200,170,.16);--gl:linear-gradient(145deg,rgba(255,190,160,.10),rgba(220,110,150,.04))}
+    :root[data-theme="emerald"] {--bg:#070a09;--bgr:7,10,9;--g2-rgb:43,212,136;--g:#5ff0a8;--g2:#2bd488;--gr:95,240,168;--gh:#9ff5c9;--on:#04170e;--tx:#f3f6f4;--mu:#8c9792;--br:rgba(255,255,255,.1);--gl:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+    :root[data-theme="tiffany"] {--bg:#061211;--bgr:6,18,17;--g2-rgb:10,186,181;--g:#81d8d0;--g2:#0abab5;--gr:129,216,208;--gh:#c4f3ee;--on:#032321;--tx:#effffc;--mu:#91b5b1;--br:rgba(129,216,208,.16);--gl:linear-gradient(145deg,rgba(129,216,208,.11),rgba(10,186,181,.03))}
+    :root[data-theme="aurora"] {--bg:#081124;--bgr:8,17,36;--g2-rgb:139,123,255;--g:#9fe7ff;--g2:#8b7bff;--gr:159,231,255;--gh:#e0f9ff;--on:#06162a;--tx:#f2f7ff;--mu:#9baed0;--br:rgba(159,231,255,.17);--gl:linear-gradient(145deg,rgba(159,231,255,.11),rgba(139,123,255,.04))}
+    :root[data-theme="newyear"] {--bg:#07131b;--bgr:7,19,27;--g2-rgb:225,78,98;--g:#d8f6df;--g2:#e14e62;--gr:216,246,223;--gh:#fff3ce;--on:#10251c;--tx:#f4fff8;--mu:#a9c2b9;--br:rgba(216,246,223,.2);--gl:linear-gradient(145deg,rgba(216,246,223,.12),rgba(225,78,98,.05))}
+
+    *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,"SF Pro Display",Inter,Roboto,"Segoe UI",sans-serif;overflow:hidden;transition:background-color .4s}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+    a{color:var(--g);text-decoration:none}
+    #app{position:relative;z-index:2;max-width:500px;height:100dvh;margin:auto;overflow:hidden;background:transparent}
+    .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(120% 70% at 50% 110%,rgba(var(--g2-rgb,61,78,255),.11),transparent 65%)}
+    .bg i{position:absolute;border-radius:50%;filter:blur(75px);background:radial-gradient(circle,rgba(var(--g2-rgb,61,78,255),.43),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+    .bg i:nth-child(1){width:380px;height:380px;left:-180px;top:-50px}
+    .bg i:nth-child(2){width:340px;height:340px;right:-170px;top:3%;animation-delay:-5s;opacity:.7}
+    .bg i:nth-child(3){width:440px;height:300px;left:5%;bottom:-220px;animation-delay:-9s;opacity:.5}
+    .bg svg{position:absolute;inset:0;width:100%;height:100%;stroke:rgba(var(--gr),.26);stroke-width:1.2;fill:none}
+    @keyframes drift{to{transform:translate(40px,30px) scale(1.15)}}
+    @keyframes screenRise{from{opacity:0;transform:translateY(17px) scale(.985)}to{opacity:1;transform:none}}
+    /* Дополнительная анимация № 1: мягкое движение иконок карточек. */
+    @keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    /* Дополнительная анимация № 2: спокойный световой блик на карточках. */
+    @keyframes cardSheen{0%,72%,100%{transform:translateX(-130%);opacity:0}78%{opacity:.55}90%{transform:translateX(130%);opacity:0}}
+
+    .screen{position:absolute;inset:0;z-index:2;overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 112px);opacity:0;visibility:hidden;pointer-events:none;transform:translateX(34px) scale(.985);filter:blur(7px);transition:opacity .42s var(--e),transform .5s var(--e),filter .42s var(--e),visibility .42s}
+    .screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none}
+    .screen.active>*{animation:screenRise .55s var(--e) both}
+    .screen.active>*:nth-child(2){animation-delay:.06s}.screen.active>*:nth-child(3){animation-delay:.12s}.screen.active>*:nth-child(4){animation-delay:.18s}
+    .hero{position:relative;height:146px;display:grid;place-items:center;margin-top:8px}
+    .hero .orb{position:absolute;width:260px;height:120px;stroke:rgba(var(--gr),.4);fill:none;animation:orbit 8s ease-in-out infinite alternate}
+    .hero .cap{width:106px;height:106px;stroke:var(--gh);fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 12px rgba(var(--gr),.55));animation:iconFloat 5s ease-in-out infinite}
+    @keyframes orbit{from{transform:rotate(-8deg) scale(.96)}to{transform:rotate(8deg) scale(1.04)}}
+    h1{text-align:center;font-size:31px;line-height:1.1;font-weight:750;letter-spacing:-.7px;margin-top:12px;text-shadow:0 0 24px rgba(var(--gr),.23)}
+    .subtitle{text-align:center;color:var(--mu);font-size:15px;line-height:1.45;margin:10px auto 0;max-width:310px}
+    .subject-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:29px}
+    .subject-card{position:relative;overflow:hidden;isolation:isolate;min-height:155px;padding:16px 14px 14px;border-radius:24px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--gl);border:1px solid var(--br);backdrop-filter:blur(12px);transition:transform .28s var(--e),border-color .28s,box-shadow .28s}
+    .subject-card::after{content:"";position:absolute;z-index:-1;top:-30%;bottom:-30%;left:0;width:44%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:translateX(-130%);animation:cardSheen 9s ease-in-out infinite;animation-delay:calc(var(--i)*1.3s)}
+    .subject-card:active{transform:scale(.975);border-color:rgba(var(--gr),.75);box-shadow:0 0 30px rgba(var(--gr),.15)}
+    .subject-icon{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:rgba(var(--gr),.12);color:var(--g);filter:drop-shadow(0 0 7px rgba(var(--gr),.35));animation:iconFloat 5.8s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s)}
+    .subject-icon svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .subject-card b{display:block;font-size:16px;line-height:1.22;font-weight:650;margin-top:16px}
+    .subject-card small{display:block;font-size:12px;color:var(--mu);line-height:1.35;margin-top:6px}
+    .home-meta{font-size:12px;color:var(--mu);text-align:center;line-height:1.45;margin:14px 2px 0;min-height:18px}
+    .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .back{width:44px;height:44px;flex:none;border-radius:15px;background:var(--gl);border:1px solid var(--br);display:grid;place-items:center;transition:transform .2s}
+    .back:active{transform:scale(.9)}
+    .back svg{width:20px;height:20px;stroke:var(--tx);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .top-title{min-width:0;flex:1;font-size:18px;line-height:1.2;font-weight:650}
+    .page-intro{font-size:14px;color:var(--mu);line-height:1.5;margin:0 2px 20px}
+    .section-heading{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--mu);margin:23px 2px 11px}
+    .section-heading svg{width:17px;height:17px;stroke:var(--g);fill:none;stroke-width:1.7}
+    .item-list{display:flex;flex-direction:column;gap:10px}
+    .item-card{width:100%;display:flex;align-items:center;gap:13px;padding:15px 14px;border-radius:21px;text-align:left;background:var(--gl);border:1px solid var(--br);transition:transform .2s,border-color .25s,background .25s}
+    .item-card:active{transform:scale(.985);border-color:rgba(var(--gr),.65)}
+    .item-icon{width:43px;height:43px;flex:none;border-radius:14px;display:grid;place-items:center;background:rgba(var(--gr),.12);color:var(--g)}
+    .item-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .item-copy{flex:1;min-width:0}
+    .item-copy b{display:block;font-size:15px;line-height:1.25;font-weight:650}
+    .item-copy small{display:block;color:var(--mu);font-size:12px;line-height:1.4;margin-top:5px}
+    .item-arrow{width:18px;height:18px;flex:none;stroke:var(--mu);fill:none;stroke-width:2}
+    .notice{padding:14px 15px;border-radius:18px;border:1px solid rgba(var(--gr),.2);background:rgba(var(--gr),.055);font-size:12px;line-height:1.5;color:var(--mu);margin-top:18px}
+    .detail-hero{padding:21px 18px 19px;border-radius:24px;background:var(--gl);border:1px solid var(--br)}
+    .detail-hero .item-icon{width:49px;height:49px;margin-bottom:17px}
+    .eyebrow{font-size:11px;letter-spacing:.9px;text-transform:uppercase;color:var(--g);font-weight:750;margin-bottom:8px}
+    .detail-hero h2{font-size:24px;line-height:1.18;letter-spacing:-.35px;margin-bottom:10px}
+    .detail-hero p{font-size:14px;line-height:1.55;color:var(--mu)}
+    .content-panel{padding:17px 16px;margin-top:14px;border:1px solid var(--br);border-radius:21px;background:rgba(255,255,255,.025)}
+    .content-panel h3{font-size:15px;margin-bottom:11px}
+    .content-panel p{font-size:14px;line-height:1.62;color:var(--tx)}
+    .content-panel ul{padding-left:19px;margin-top:12px}
+    .content-panel li{font-size:13px;line-height:1.55;color:var(--mu);padding-left:3px;margin:7px 0}
+    .source-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:11px 13px;border-radius:14px;background:rgba(var(--gr),.09);border:1px solid rgba(var(--gr),.2);font-size:13px;font-weight:600}
+    .source-link svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+    .settings-title{font-size:30px;line-height:1.1;margin:7px 0 7px;letter-spacing:-.5px}
+    .settings-subtitle{color:var(--mu);font-size:14px;line-height:1.45;margin-bottom:20px}
+    .setting-row{display:flex;align-items:center;gap:13px;padding:14px 15px;width:100%;margin-bottom:9px;border-radius:20px;background:var(--gl);border:1px solid var(--br);text-align:left}
+    .setting-row>svg{width:25px;height:25px;flex:none;stroke:var(--g);fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .setting-copy{flex:1;min-width:0}
+    .setting-copy b{display:block;font-weight:600;font-size:15px}
+    .setting-copy small{display:block;color:var(--mu);font-size:12px;margin-top:4px;line-height:1.35}
+    .switch{position:relative;width:52px;height:30px;flex:none;border-radius:30px;background:rgba(255,255,255,.14);transition:background .3s}
+    .switch::after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .3s var(--e)}
+    .switch.on{background:var(--g2);box-shadow:0 0 14px rgba(var(--gr),.35)}
+    .switch.on::after{transform:translateX(22px)}
+    .themes-block{margin-top:20px;padding:17px 15px 16px;border:1px solid var(--br);border-radius:23px;background:var(--gl)}
+    .themes-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:650}
+    .themes-title svg{width:23px;height:23px;stroke:var(--g);fill:none;stroke-width:1.65}
+    .themes-note{font-size:12px;color:var(--mu);line-height:1.45;margin:7px 0 14px}
+    .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    /* Карточки предпросмотра намеренно статичны: здесь нет CSS-анимаций и переходов. */
+    .theme-card{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border-radius:16px;border:1px solid var(--br);background:rgba(255,255,255,.035);text-align:left;animation:none!important;transition:none!important}
+    .theme-card:active{transform:none!important}
+    .theme-card.selected{border-color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 17px rgba(var(--gr),.12)}
+    .theme-preview{position:relative;display:grid;place-items:center;overflow:hidden;width:45px;height:45px;flex:none;border-radius:14px;background:linear-gradient(145deg,var(--p1),var(--p2));animation:none!important;transition:none!important}
+    .theme-preview::before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.32);border-radius:10px;animation:none!important;transition:none!important}
+    .theme-preview svg{position:relative;width:22px;height:22px;stroke:var(--p3);fill:none;stroke-width:1.8;animation:none!important;transition:none!important}
+    .theme-name{display:block;font-size:12px;line-height:1.25;font-weight:650}
+    .theme-state{display:block;font-size:10px;color:var(--mu);margin-top:4px;line-height:1.25}
+    .settings-status{font-size:12px;color:var(--mu);line-height:1.45;margin:15px 2px 5px}
+    .version{text-align:center;color:var(--mu);font-size:11px;margin:24px 0 4px;opacity:.75}
+    .nav{position:absolute;z-index:5;left:0;right:0;bottom:0;height:calc(82px + env(safe-area-inset-bottom));padding:5px 8px env(safe-area-inset-bottom);display:flex;gap:4px;background:linear-gradient(to top,rgba(var(--bgr),.97) 55%,rgba(var(--bgr),.65));border-top:1px solid rgba(var(--gr),.15);backdrop-filter:blur(18px);transition:transform .45s var(--e)}
+    .nav.hidden{transform:translateY(115%)}
+    .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--mu);font-size:11px;font-weight:550}
+    .tab svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--e),filter .3s}
+    .tab.active{color:var(--g)}.tab.active svg{transform:translateY(-2px);filter:drop-shadow(0 0 5px rgba(var(--gr),.6))}
+    .load-indicator{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);margin-right:6px;vertical-align:1px;box-shadow:0 0 9px var(--g)}
+    .load-indicator.busy{animation:pulse 1s ease-in-out infinite alternate}
+    @keyframes pulse{to{opacity:.35;transform:scale(.75)}}
+
+    /* Праздничные эффекты включаются только в выбранной теме «Новый год». */
+    .snowfall{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;display:none}
+    :root[data-theme="newyear"] .snowfall{display:block}
+    .snowflake{position:absolute;top:-16px;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:rgba(240,250,255,.9);box-shadow:0 0 8px rgba(220,245,255,.5);opacity:0;animation:snowFall var(--duration) linear var(--delay) infinite}
+    @keyframes snowFall{0%{transform:translate3d(0,-15px,0) rotate(0);opacity:0}12%{opacity:.8}88%{opacity:.7}100%{transform:translate3d(var(--sway),105vh,0) rotate(300deg);opacity:0}}
+    .garland{position:fixed;z-index:3;top:0;left:0;right:0;height:28px;display:none;align-items:flex-start;justify-content:space-around;padding:0 5%;pointer-events:none}
+    :root[data-theme="newyear"] .garland{display:flex}
+    .garland::before{content:"";position:absolute;left:4%;right:4%;top:-10px;height:25px;border-bottom:1px solid rgba(220,246,223,.42);border-radius:0 0 50% 50%}
+    .bulb{position:relative;width:7px;height:10px;margin-top:8px;border-radius:40% 40% 50% 50%;background:var(--bulb);box-shadow:0 0 9px var(--bulb);animation:bulbTwinkle 1.8s ease-in-out var(--delay) infinite alternate}
+    @keyframes bulbTwinkle{from{opacity:.45;filter:brightness(.75)}to{opacity:1;filter:brightness(1.4);box-shadow:0 0 13px var(--bulb)}}
+    :root[data-theme="newyear"] h1,:root[data-theme="newyear"] .settings-title{text-shadow:0 0 24px rgba(225,78,98,.25),0 0 40px rgba(216,246,223,.17)}
+    :root[data-theme="newyear"] .subject-card{border-color:rgba(216,246,223,.23);box-shadow:inset 0 0 25px rgba(216,246,223,.025)}
+    :root[data-theme="newyear"] .subject-icon{filter:drop-shadow(0 0 9px rgba(255,220,170,.55))}
+    :root[data-theme="newyear"] .bg{background:radial-gradient(100% 55% at 50% 105%,rgba(225,78,98,.18),transparent 65%),linear-gradient(180deg,#07131b,#0c202a 100%)}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media (max-width:360px){.subject-grid{gap:9px}.subject-card{padding:13px 11px;min-height:148px}.subject-card b{font-size:14px}.theme-grid{gap:8px}.theme-card{padding:8px;gap:7px}.theme-preview{width:39px;height:39px}}
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 400 800" preserveAspectRatio="none"><path d="M0 190C60 190 110 120 150 60 175 28 195 10 215 0"/><path d="M400 130C340 100 300 125 262 72 245 48 240 22 244 0"/><path d="M0 770C100 770 165 705 260 695 340 686 380 645 400 600"/></svg></div>
+  <div class="snowfall" id="snowfall" aria-hidden="true"></div>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <main id="app">
+    <section class="screen active" id="home" aria-label="Предметы">
+      <div class="hero" aria-hidden="true">
+        <svg class="orb" viewBox="0 0 260 120"><ellipse cx="130" cy="60" rx="124" ry="38" fill="none"/></svg>
+        <svg class="cap" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.6V15c0 1.8 2.7 3.4 6 3.4s6-1.6 6-3.4v-4.4"/><path d="M22 8v6.5"/><circle cx="22" cy="15.6" r=".9"/></svg>
+      </div>
+      <h1>Ваши предметы</h1>
+      <p class="subtitle">Выберите дисциплину, чтобы открыть её разделы и материалы</p>
+      <div class="subject-grid" id="subjectGrid"><div class="notice">Подготавливаем учебную структуру…</div></div>
+      <p class="home-meta" id="homeMeta" aria-live="polite">Загрузка учебной базы…</p>
+    </section>
+
+    <section class="screen" id="subject" aria-label="Разделы предмета">
+      <header class="top">
+        <button class="back" id="subjectBack" aria-label="Назад к предметам"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="top-title" id="subjectName">Предмет</div>
+      </header>
+      <p class="page-intro" id="subjectDescription"></p>
+      <div class="section-heading"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Разделы предмета</div>
+      <div class="item-list" id="sectionList"></div>
+      <div id="organizationBlock" hidden>
+        <div class="section-heading"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7M2 9h20"/></svg>Профильные органы и организации</div>
+        <div class="item-list" id="organizationList"></div>
+        <p class="notice">Перечень подобран по связи с экономическими данными, бюджетом, статистикой, налогами, денежно-кредитной политикой и государственным аудитом. У каждого органа — своя компетенция; это не единый орган экономического анализа.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="detail" aria-label="Материал раздела">
+      <header class="top">
+        <button class="back" id="detailBack" aria-label="Назад к разделам"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div class="top-title" id="detailBreadcrumb">Материал</div>
+      </header>
+      <article>
+        <div class="detail-hero">
+          <div class="item-icon" id="detailIcon"></div>
+          <div class="eyebrow" id="detailKind">Раздел предмета</div>
+          <h2 id="detailTitle"></h2>
+          <p id="detailDescription"></p>
+        </div>
+        <div class="content-panel">
+          <h3>Краткий обзор</h3>
+          <p id="detailContent"></p>
+          <ul id="detailPoints"></ul>
+          <a class="source-link" id="detailSource" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            <svg viewBox="0 0 24 24"><path d="M14 3h7v7M10 14 21 3M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>
+            <span id="detailSourceLabel">Официальный источник</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="screen" id="settings" aria-label="Настройки">
+      <h2 class="settings-title">Настройки</h2>
+      <p class="settings-subtitle">Оформление и поведение учебного кабинета</p>
+      <button class="setting-row" id="soundToggle" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <span class="setting-copy"><b>Звуки</b><small>Звуковой отклик при нажатиях</small></span><span class="switch on" id="soundSwitch" aria-hidden="true"></span>
+      </button>
+      <button class="setting-row" id="vibrationToggle" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M1 10v4M20 8v8M23 10v4"/></svg>
+        <span class="setting-copy"><b>Вибрация</b><small>Тактильный отклик в Telegram</small></span><span class="switch on" id="vibrationSwitch" aria-hidden="true"></span>
+      </button>
+
+      <section class="themes-block" aria-labelledby="themesTitle">
+        <h3 class="themes-title" id="themesTitle"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.5-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.2" r="1"/><circle cx="14.5" cy="7.2" r="1"/></svg>Темы оформления</h3>
+        <p class="themes-note">Выберите палитру. Миниатюры ниже — статичные предпросмотры без анимации; эффекты включаются только в самом интерфейсе после выбора темы.</p>
+        <div class="theme-grid" id="themeGrid"></div>
+      </section>
+
+      <button class="setting-row" id="reloadData" style="margin-top:16px">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15M21 20v-5h-5"/></svg>
+        <span class="setting-copy"><b>Обновить учебную структуру</b><small id="dataStatus">Ожидание загрузки</small></span>
+      </button>
+      <p class="settings-status" id="settingsStatus" aria-live="polite"></p>
+      <p class="version">Учебный кабинет · версия 3.0</p>
+    </section>
+
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <button class="tab active" id="tabSubjects" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6"/></svg>Предметы</button>
+      <button class="tab" id="tabSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3.23 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33A1.65 1.65 0 0 0 10 3.23V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82A1.65 1.65 0 0 0 20.77 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</button>
+    </nav>
+  </main>
+
+  <script type="application/json" id="embeddedStructure">{"version":3,"country":"Российская Федерация","subjects":[{"id":"logic","name":"Логика","icon":"logic","description":"Формы и законы правильного мышления, построение умозаключений и проверка логических рассуждений.","sections":[{"id":"logic_inference","name":"Умозаключение и силлогизм","icon":"branch","description":"Дедуктивные выводы и строение простого категорического силлогизма.","content":"Умозаключение — форма мышления, в которой из одного или нескольких суждений (посылок) получают новое суждение (заключение). Дедукция позволяет перейти от общего положения к частному выводу. Категорический силлогизм строится из двух посылок и заключения и включает три термина: меньший, больший и средний.","points":["Посылки — исходные суждения, из которых строится вывод.","Заключение — новое суждение, логически следующее из посылок.","В простом категорическом силлогизме используются три термина: меньший, больший и средний."]},{"id":"logic_laws_topic","name":"Основные законы логики","icon":"scale","description":"Закон тождества, непротиворечия, исключённого третьего и достаточного основания.","content":"Законы логики выражают устойчивые связи правильного мышления. Они помогают сохранять определённость понятий, избегать взаимоисключающих утверждений и обосновывать выводы.","points":["Закон тождества: мысль должна сохранять определённое содержание в пределах рассуждения.","Закон непротиворечия: два противоречащих суждения не могут быть одновременно истинными в одном и том же отношении.","Закон исключённого третьего: из двух противоречащих суждений одно истинно, другое ложно.","Закон достаточного основания: утверждение должно иметь достаточное обоснование."]}],"organizations":[]},{"id":"law","name":"Теория государства и права","icon":"law","description":"Государство, правовые нормы и организация публичной власти.","sections":[{"id":"law_state_signs","name":"Понятие и признаки государства","icon":"landmark","description":"Основные характеристики государства и публичной организации власти.","content":"Государство — политико-территориальная организация публичной власти, обладающая суверенитетом и специальным аппаратом управления. При анализе государства рассматривают его территорию, население, публичную власть, систему права и механизм обеспечения общеобязательных решений.","points":["Территория и население как пространственная и социальная основы государства.","Публичная власть и специальный аппарат управления.","Суверенитет и общеобязательность государственных решений.","Система права и налогообложение как важные элементы государственного механизма."]},{"id":"law_norm_structure","name":"Структура нормы права","icon":"book","description":"Гипотеза, диспозиция и санкция — элементы правовой нормы.","content":"Классическая логическая структура правовой нормы включает условия её действия, правило поведения и последствия нарушения или несоблюдения установленного правила.","points":["Гипотеза указывает условия, при которых действует норма.","Диспозиция содержит само правило поведения.","Санкция определяет неблагоприятные последствия нарушения нормы."]},{"id":"law_separation_powers","name":"Разделение властей и форма правления","icon":"scales","description":"Классическая теория разделения властей и основные формы правления.","content":"Принцип разделения властей предполагает распределение государственных полномочий между законодательной, исполнительной и судебной ветвями. Его назначение — не допустить концентрации власти и создать систему взаимного контроля.","points":["Законодательная власть принимает общеобязательные нормативные правила.","Исполнительная власть организует исполнение законов и управление.","Судебная власть осуществляет правосудие.","Республика предполагает выборность главы государства на установленный срок; монархия основана на особом порядке наследования престола."]}],"organizations":[]},{"id":"economic-analysis","name":"Экономический анализ","icon":"economy","description":"Методы оценки финансового состояния, результатов деятельности, эффективности ресурсов и макроэкономических процессов.","sections":[{"id":"econ-foundations","name":"Предмет, цели и методы экономического анализа","icon":"chart","description":"Что изучает экономический анализ и какими методами пользуется.","content":"Экономический анализ исследует хозяйственные процессы и результаты деятельности, выявляет причины изменений показателей и помогает оценивать резервы повышения эффективности. Выводы строятся на сопоставимых данных и проверяемых методах.","points":["Предмет анализа — экономические процессы, результаты и факторы, влияющие на них.","Цели: оценить состояние, объяснить отклонения, выявить риски и определить резервы.","Методы: сравнение, группировка, абсолютные и относительные величины, индексы, коэффициенты, факторный анализ и анализ динамики.","Сравнение корректно, когда показатели сопоставимы по периоду, составу, методике и единицам измерения."]},{"id":"econ-information","name":"Информационная база анализа","icon":"database","description":"Бухгалтерская, финансовая, управленческая и официальная статистическая информация.","content":"Качество аналитического вывода зависит от полноты, достоверности и сопоставимости исходной информации. Для анализа организации обычно объединяют данные бухгалтерского учёта и отчётности с управленческими, оперативными и внешними статистическими данными.","points":["Бухгалтерская и финансовая отчётность отражают активы, обязательства, капитал, доходы и расходы.","Управленческие и оперативные данные помогают анализировать отдельные процессы и подразделения.","Официальная статистика даёт основу для отраслевых и макроэкономических сопоставлений.","Перед расчётами проверяют период, единицы измерения, классификацию и правила формирования показателя."]},{"id":"econ-financial-state","name":"Анализ финансового состояния","icon":"wallet","description":"Ликвидность, платёжеспособность, финансовая устойчивость и деловая активность.","content":"Анализ финансового состояния помогает оценить способность организации своевременно выполнять обязательства, структуру источников финансирования и интенсивность использования активов.","points":["Ликвидность характеризует способность активов превращаться в денежные средства для погашения обязательств.","Платёжеспособность показывает возможность своевременно рассчитываться по долгам.","Финансовая устойчивость оценивает соотношение собственного и заёмного капитала и зависимость от кредиторов.","Деловая активность анализируется, в частности, через оборачиваемость запасов, дебиторской задолженности и активов."]},{"id":"econ-results","name":"Анализ финансовых результатов и рентабельности","icon":"coins","description":"Доходы, расходы, прибыль, маржинальность и показатели рентабельности.","content":"Финансовый результат формируется под влиянием выручки, себестоимости, коммерческих и управленческих расходов, прочих доходов и расходов. Анализ позволяет увидеть динамику прибыли и факторы изменения рентабельности.","points":["Сопоставляют выручку, себестоимость и прибыль за несколько периодов.","Оценивают структуру доходов и расходов и влияние отдельных статей на результат.","Рентабельность связывает прибыль с выручкой, активами, капиталом или затратами.","При интерпретации учитывают сезонность, разовые операции и изменения учётной политики."]},{"id":"econ-resources","name":"Анализ эффективности использования ресурсов","icon":"factory","description":"Основные средства, трудовые, материальные ресурсы и производительность.","content":"Ресурсный анализ показывает, насколько результативно организация использует имеющиеся активы, труд, материалы и производственные мощности. Важно оценивать не только объём ресурсов, но и отдачу от их использования.","points":["Фондоотдача связывает выпуск или выручку со стоимостью основных средств.","Производительность труда сопоставляет результат с затратами рабочего времени или численностью персонала.","Материалоёмкость показывает расход материалов на единицу результата.","Резервы повышения эффективности ищут через снижение потерь, простоев и избыточных запасов."]},{"id":"econ-macro","name":"Макроэкономические показатели и конъюнктура","icon":"globe","description":"ВВП, инфляция, занятость, доходы, процентные ставки и внешняя торговля.","content":"Макроэкономический анализ рассматривает экономику в целом и её отдельные сектора. Он помогает понять общие условия работы организаций и отделить влияние внешней среды от внутренних факторов.","points":["ВВП и индексы физического объёма характеризуют динамику производства.","Индексы потребительских цен используются для анализа инфляции.","Показатели занятости, заработной платы и реальных доходов описывают рынок труда и положение домохозяйств.","Процентные ставки, валютные показатели и внешняя торговля помогают оценить денежные и внешнеэкономические условия."]}],"organizations":[{"id":"org-mineconomy","name":"Минэкономразвития России","icon":"trend","description":"Социально-экономический анализ, прогнозирование и экономическая политика.","content":"Министерство участвует в выработке государственной политики и нормативном регулировании в сфере анализа и прогнозирования социально-экономического развития. Материалы и прогнозы ведомства полезны для оценки общих тенденций и сценариев развития экономики.","points":["Анализ и прогнозирование социально-экономического развития.","Подготовка материалов по направлениям государственной экономической политики.","Использование прогнозов и сценариев при оценке внешних условий деятельности организаций."],"sourceUrl":"https://economy.gov.ru/","sourceLabel":"Официальный сайт Минэкономразвития России"},{"id":"org-rosstat","name":"Росстат","icon":"chart","description":"Официальная статистическая информация и экономические показатели.","content":"Федеральная служба государственной статистики формирует и публикует официальную статистическую информацию. Данные Росстата используются для анализа динамики цен, производства, занятости, доходов населения, демографии и других показателей.","points":["Официальная статистика по экономике, населению и социальной сфере.","Показатели и динамические ряды для межотраслевых и региональных сопоставлений.","Методологические материалы, необходимые для корректной интерпретации статистики."],"sourceUrl":"https://rosstat.gov.ru/","sourceLabel":"Официальный сайт Росстата"},{"id":"org-minfin","name":"Минфин России","icon":"wallet","description":"Бюджетная, финансовая политика и бухгалтерская отчётность.","content":"Минфин России вырабатывает государственную политику и осуществляет нормативное регулирование в бюджетной и ряде других финансовых сфер, включая бухгалтерский учёт и бухгалтерскую отчётность. Для экономического анализа особенно важны бюджетные документы, методические материалы и правила формирования финансовой отчётности.","points":["Материалы о федеральном бюджете и бюджетной политике.","Нормативное регулирование бухгалтерского учёта и бухгалтерской отчётности.","Документы для анализа государственных финансов и финансовых условий."],"sourceUrl":"https://minfin.gov.ru/ru/","sourceLabel":"Официальный сайт Минфина России"},{"id":"org-fns","name":"ФНС России","icon":"receipt","description":"Налоговое администрирование и контроль соблюдения налогового законодательства.","content":"Федеральная налоговая служба осуществляет контроль и надзор за соблюдением законодательства о налогах и сборах, правильностью исчисления и своевременностью уплаты обязательных платежей. Открытые материалы ФНС могут использоваться для анализа налоговой среды и отдельных показателей бизнеса.","points":["Контроль соблюдения законодательства о налогах и сборах.","Администрирование налоговых платежей и страховых взносов в пределах полномочий службы.","Открытые сведения и аналитические материалы для оценки налоговой среды."],"sourceUrl":"https://www.nalog.gov.ru/","sourceLabel":"Официальный сайт ФНС России"},{"id":"org-cbr","name":"Банк России","icon":"bank","description":"Денежно-кредитная политика, инфляция и финансовая стабильность.","content":"Банк России проводит денежно-кредитную политику, основная цель которой — ценовая стабильность. Его решения, статистика и макроэкономические прогнозы важны для анализа инфляции, процентных ставок, кредитования и условий финансирования.","points":["Основная цель денежно-кредитной политики — ценовая стабильность.","Решения по ключевой ставке влияют на условия кредитования и финансовые рынки.","Публикуемые прогнозы и обзоры помогают оценивать денежно-кредитные условия и риски."],"sourceUrl":"https://www.cbr.ru/","sourceLabel":"Официальный сайт Банка России"},{"id":"org-audit-chamber","name":"Счётная палата Российской Федерации","icon":"search","description":"Внешний государственный аудит, контроль и экспертно-аналитическая деятельность.","content":"Счётная палата осуществляет внешний государственный аудит (контроль), а также контрольную и экспертно-аналитическую деятельность. Её материалы используются при оценке исполнения бюджета, результативности государственных расходов и управления публичными ресурсами.","points":["Внешний государственный аудит и контроль в установленной законом сфере.","Экспертно-аналитические мероприятия и заключения по вопросам государственных финансов.","Оценка экономности и результативности использования бюджетных средств."],"sourceUrl":"https://ach.gov.ru/","sourceLabel":"Официальный сайт Счётной палаты"},{"id":"org-treasury","name":"Федеральное казначейство","icon":"landmark","description":"Исполнение федерального бюджета, бюджетный учёт и финансово-бюджетный контроль.","content":"Федеральное казначейство обеспечивает исполнение федерального бюджета, осуществляет казначейское обслуживание и ведёт бюджетный учёт и отчётность в пределах своих полномочий. Эти данные и материалы полезны для анализа исполнения бюджетов и движения публичных финансов.","points":["Организация исполнения федерального бюджета и казначейского обслуживания.","Учёт поступлений и операций по средствам бюджета.","Бюджетная отчётность, контроль и аналитические сведения в установленной сфере."],"sourceUrl":"https://roskazna.gov.ru/","sourceLabel":"Официальный сайт Федерального казначейства"}]}]}</script>
+  <script>
+    'use strict';
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const STRUCTURE_URL = 'structure.json';
+    const THEME_COLORS = {
+      themis:'#02030f', sunset:'#170b17', emerald:'#070a09', tiffany:'#061211', aurora:'#081124', newyear:'#07131b'
+    };
+    const THEMES = [
+      {id:'themis', name:'Фемида', p1:'#25336d', p2:'#667cff', p3:'#eef1ff', icon:'scale'},
+      {id:'sunset', name:'Алый закат', p1:'#77364a', p2:'#ffb18d', p3:'#fff1df', icon:'sun'},
+      {id:'emerald', name:'Изумруд', p1:'#07543f', p2:'#56e4a3', p3:'#e6fff0', icon:'leaf'},
+      {id:'tiffany', name:'Тиффани', p1:'#07514e', p2:'#8ce2d9', p3:'#eafffb', icon:'waves'},
+      {id:'aurora', name:'Северное сияние', p1:'#142f60', p2:'#8f83ff', p3:'#edfbff', icon:'sparkles'},
+      {id:'newyear', name:'Новый год', p1:'#164b43', p2:'#d84a60', p3:'#fff0c8', icon:'snowflake'}
+    ];
+    const ICONS = {
+      logic:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12l-5.4 4.8M12 12l5.4 4.8"/>',
+      law:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7 3 14a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+      economy:'<path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-7"/><path d="M15 6h5v5"/>',
+      branch:'<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-7 5M12 12l7 5"/>',
+      scale:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="m6 7-3 7h6L6 7zm12 0-3 7h6l-3-7z"/>',
+      scales:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7 3 14a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+      landmark:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7M2 9h20"/>',
+      book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      chart:'<path d="M3 3v18h18"/><path d="M7 15v-4M12 15V7M17 15v-7"/>',
+      database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+      wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2"/><path d="M6 5V3h12v2"/>',
+      coins:'<circle cx="9" cy="9" r="6"/><path d="M15 8.5a6 6 0 1 1-6.5 6.5M9 6v6M7 8h4"/>',
+      factory:'<path d="M3 21V9l6 3V8l6 4V5h6v16z"/><path d="M7 17h2M13 17h2M18 9h1"/>',
+      globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 3 12 3z"/>',
+      chevron:'<path d="m9 5 7 7-7 7"/>',
+      trend:'<path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/>',
+      receipt:'<path d="M5 3h14v18l-3-2-4 2-4-2-3 2z"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+      bank:'<path d="m3 9 9-6 9 6M4 10h16M5 10v9M9 10v9M15 10v9M19 10v9M3 21h18M2 19h20"/>',
+      search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5M10.5 8.5v5"/>',
+      sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+      leaf:'<path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16z"/><path d="M4 21c3-5 7-8 12-11"/>',
+      waves:'<path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/>',
+      sparkles:'<path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>',
+      snowflake:'<path d="M12 2v20M4 6l16 12M20 6 4 18M8 4l4 3 4-3M8 20l4-3 4 3M2 9l4-1 1-4M22 9l-4-1-1-4M2 15l4 1 1 4M22 15l-4 1-1 4"/>'
+    };
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const iconSvg = (key, cls='') => `<svg ${cls ? `class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true">${ICONS[key] || ICONS.book}</svg>`;
+    const plural = (n, forms) => {const a=n%100,b=n%10;return a>10&&a<15?forms[2]:b===1?forms[0]:b>1&&b<5?forms[1]:forms[2]};
+
+    let DATA = {subjects:[]};
+    let currentScreen = 'home';
+    let selectedSubject = null;
+    let selectedItem = null;
+    let soundEnabled = true;
+    let vibrationEnabled = true;
+    let audioContext = null;
+    let isLoading = false;
+
+    try { soundEnabled = localStorage.getItem('studySound') !== '0'; } catch (_) {}
+    try { vibrationEnabled = localStorage.getItem('studyVibration') !== '0'; } catch (_) {}
+
+    function validateStructure(raw) {
+      if (!raw || !Array.isArray(raw.subjects) || raw.subjects.length === 0) throw new Error('В структуре отсутствует непустой массив subjects.');
+      const ids = new Set();
+      raw.subjects.forEach((subject, index) => {
+        if (!subject || !subject.id || !subject.name || !Array.isArray(subject.sections)) throw new Error(`Предмет №${index + 1}: нужны id, name и sections.`);
+        if (ids.has(subject.id)) throw new Error(`Повторяется ID: ${subject.id}`);
+        ids.add(subject.id);
+        subject.organizations = Array.isArray(subject.organizations) ? subject.organizations : [];
+        subject.sections.forEach(item => validateItem(item, ids, 'раздел'));
+        subject.organizations.forEach(item => validateItem(item, ids, 'организация'));
+      });
+      return raw;
+    }
+    function validateItem(item, ids, label) {
+      if (!item || !item.id || !item.name || !item.description || !item.content) throw new Error(`У элемента типа «${label}» отсутствуют обязательные поля.`);
+      if (ids.has(item.id)) throw new Error(`Повторяется ID: ${item.id}`);
+      ids.add(item.id);
+      if (!Array.isArray(item.points)) item.points = [];
+    }
+    async function fetchStructure() {
+      const url = new URL(STRUCTURE_URL, document.baseURI);
+      url.searchParams.set('v', String(Date.now()));
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const response = await fetch(url.toString(), {cache:'no-store', signal:controller.signal});
+        if (!response.ok) throw new Error(`structure.json: HTTP ${response.status}`);
+        return await response.json();
+      } finally { clearTimeout(timeout); }
+    }
+    function embeddedStructure() {
+      const raw = $('#embeddedStructure').textContent;
+      return JSON.parse(raw);
+    }
+    function countItems(subject) { return subject.sections.length + subject.organizations.length; }
+    function setStatus(text, homeText) {
+      $('#dataStatus').textContent = text;
+      $('#settingsStatus').textContent = text;
+      if (homeText) $('#homeMeta').innerHTML = `<span class="load-indicator"></span>${esc(homeText)}`;
+    }
+
+    function renderHome() {
+      const grid = $('#subjectGrid');
+      if (!DATA.subjects.length) {
+        grid.innerHTML = '<div class="notice">Пока нет доступных предметов. Проверьте файл structure.json.</div>';
+        return;
+      }
+      grid.innerHTML = DATA.subjects.map((subject, index) => `
+        <button class="subject-card" data-subject="${esc(subject.id)}" style="--i:${index}" aria-label="Открыть предмет ${esc(subject.name)}">
+          <span class="subject-icon">${iconSvg(subject.icon)}</span>
+          <span><b>${esc(subject.name)}</b><small>${subject.sections.length} ${plural(subject.sections.length,['раздел','раздела','разделов'])}${subject.organizations.length ? ` · ${subject.organizations.length} ${plural(subject.organizations.length,['орган','органа','органов'])}` : ''}</small></span>
+        </button>`).join('');
+      $$('.subject-card').forEach(button => button.addEventListener('click', () => {
+        selectedSubject = DATA.subjects.find(subject => subject.id === button.dataset.subject);
+        if (!selectedSubject) return;
+        renderSubject(selectedSubject);
+        playTone(480, .1);
+        vibrate();
+        navigate('subject', 1);
+      }));
+    }
+    function renderSubject(subject) {
+      $('#subjectName').textContent = subject.name;
+      $('#subjectDescription').textContent = subject.description || 'Выберите нужный раздел.';
+      $('#sectionList').innerHTML = subject.sections.map(item => renderItemCard(item, 'section')).join('') || '<div class="notice">Разделы пока не добавлены.</div>';
+      $('#organizationBlock').hidden = !subject.organizations.length;
+      $('#organizationList').innerHTML = subject.organizations.map(item => renderItemCard(item, 'organization')).join('');
+      bindItemCards();
+    }
+    function renderItemCard(item, kind) {
+      const label = kind === 'organization' ? 'Профильный орган или организация' : 'Раздел предмета';
+      return `<button class="item-card" data-item="${esc(item.id)}" data-kind="${kind}" aria-label="Открыть: ${esc(item.name)}">
+        <span class="item-icon">${iconSvg(item.icon || (kind === 'organization' ? 'landmark' : 'book'))}</span>
+        <span class="item-copy"><b>${esc(item.name)}</b><small>${esc(item.description)} · ${label}</small></span>
+        ${iconSvg('chevron','item-arrow')}
+      </button>`;
+    }
+    function bindItemCards() {
+      $$('.item-card').forEach(button => button.addEventListener('click', () => {
+        const kind = button.dataset.kind;
+        const collection = kind === 'organization' ? selectedSubject.organizations : selectedSubject.sections;
+        selectedItem = collection.find(item => item.id === button.dataset.item);
+        if (!selectedItem) return;
+        renderDetail(selectedItem, kind);
+        playTone(540, .09);
+        vibrate();
+        navigate('detail', 1);
+      }));
+    }
+    function safeHttpUrl(value) {
+      try { const url = new URL(value); return url.protocol === 'https:' ? url.href : null; }
+      catch (_) { return null; }
+    }
+    function renderDetail(item, kind) {
+      $('#detailBreadcrumb').textContent = selectedSubject.name;
+      $('#detailKind').textContent = kind === 'organization' ? 'Профильный орган / организация' : 'Раздел предмета';
+      $('#detailTitle').textContent = item.name;
+      $('#detailDescription').textContent = item.description;
+      $('#detailContent').textContent = item.content;
+      $('#detailIcon').innerHTML = iconSvg(item.icon || (kind === 'organization' ? 'landmark' : 'book'));
+      $('#detailPoints').innerHTML = (item.points || []).map(point => `<li>${esc(point)}</li>`).join('');
+      const href = kind === 'organization' ? safeHttpUrl(item.sourceUrl) : null;
+      const link = $('#detailSource');
+      if (href) {
+        link.href = href;
+        $('#detailSourceLabel').textContent = item.sourceLabel || 'Официальный сайт';
+        link.hidden = false;
+      } else {
+        link.removeAttribute('href');
+        link.hidden = true;
+      }
+    }
+
+    function navigate(screen, direction=1) {
+      const target = $('#'+screen);
+      if (!target || currentScreen === screen) return;
+      const previous = $('#'+currentScreen);
+      if (previous) {
+        previous.style.transform = direction > 0 ? 'translateX(-22px) scale(.99)' : 'translateX(22px) scale(.99)';
+        previous.classList.remove('active');
+        setTimeout(() => { if (!previous.classList.contains('active')) previous.style.transform = ''; }, 520);
+      }
+      target.style.transform = direction > 0 ? 'translateX(22px) scale(.99)' : 'translateX(-22px) scale(.99)';
+      requestAnimationFrame(() => { target.classList.add('active'); target.style.transform = ''; });
+      currentScreen = screen;
+      const mainScreen = screen === 'home' || screen === 'settings';
+      $('#nav').classList.toggle('hidden', !mainScreen);
+      $('#tabSubjects').classList.toggle('active', screen === 'home');
+      $('#tabSettings').classList.toggle('active', screen === 'settings');
+      $('#tabSubjects').toggleAttribute('aria-current', screen === 'home');
+      $('#tabSettings').toggleAttribute('aria-current', screen === 'settings');
+      try { if (mainScreen) tg && tg.BackButton.hide(); else tg && tg.BackButton.show(); } catch (_) {}
+    }
+    function goBack() {
+      if (currentScreen === 'detail') navigate('subject', -1);
+      else if (currentScreen === 'subject') navigate('home', -1);
+      else if (currentScreen === 'settings') navigate('home', -1);
+      else navigate('home', -1);
+    }
+    $('#subjectBack').addEventListener('click', () => { playTone(420,.08); goBack(); });
+    $('#detailBack').addEventListener('click', () => { playTone(420,.08); goBack(); });
+    $('#tabSubjects').addEventListener('click', () => { playTone(500,.08); navigate('home', -1); });
+    $('#tabSettings').addEventListener('click', () => { playTone(500,.08); navigate('settings', 1); });
+
+    function applyTheme(id, save=true) {
+      if (!THEMES.some(theme => theme.id === id)) id = 'themis';
+      document.documentElement.dataset.theme = id;
+      const color = THEME_COLORS[id];
+      document.querySelector('meta[name="theme-color"]').content = color;
+      if (tg) {
+        try { tg.setHeaderColor(color); } catch (_) {}
+        try { tg.setBackgroundColor(color); } catch (_) {}
+        try { tg.setBottomBarColor(color); } catch (_) {}
+      }
+      $$('.theme-card').forEach(button => {
+        const active = button.dataset.theme === id;
+        button.classList.toggle('selected', active);
+        button.setAttribute('aria-pressed', String(active));
+        const state = button.querySelector('.theme-state');
+        if (state) state.textContent = active ? 'Выбрана' : 'Нажмите для выбора';
+      });
+      if (save) { try { localStorage.setItem('studyTheme', id); } catch (_) {} }
+    }
+    function renderThemeGallery() {
+      $('#themeGrid').innerHTML = THEMES.map(theme => `<button class="theme-card" data-theme="${theme.id}" aria-pressed="false">
+        <span class="theme-preview" style="--p1:${theme.p1};--p2:${theme.p2};--p3:${theme.p3}">${iconSvg(theme.icon)}</span>
+        <span><span class="theme-name">${esc(theme.name)}</span><span class="theme-state">Нажмите для выбора</span></span>
+      </button>`).join('');
+      $$('.theme-card').forEach(button => button.addEventListener('click', () => {
+        applyTheme(button.dataset.theme, true);
+        playTone(620,.12);
+        vibrate();
+      }));
+    }
+
+    function updateToggle(buttonId, switchId, enabled) {
+      $('#'+switchId).classList.toggle('on', enabled);
+      $('#'+buttonId).setAttribute('aria-pressed', String(enabled));
+    }
+    function playTone(frequency, duration) {
+      if (!soundEnabled) return;
+      try {
+        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === 'suspended') audioContext.resume();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const now = audioContext.currentTime;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, now);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency * 1.35, now + duration);
+        gain.gain.setValueAtTime(.0001, now);
+        gain.gain.exponentialRampToValueAtTime(.045, now + .01);
+        gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+        oscillator.connect(gain); gain.connect(audioContext.destination);
+        oscillator.start(now); oscillator.stop(now + duration + .02);
+      } catch (_) {}
+    }
+    function vibrate() {
+      if (!vibrationEnabled || !tg || !tg.HapticFeedback) return;
+      try { tg.HapticFeedback.impactOccurred('light'); } catch (_) {}
+    }
+    $('#soundToggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem('studySound', soundEnabled ? '1' : '0'); } catch (_) {}
+      updateToggle('soundToggle','soundSwitch',soundEnabled);
+      if (soundEnabled) playTone(660,.12);
+      vibrate();
+    });
+    $('#vibrationToggle').addEventListener('click', () => {
+      vibrationEnabled = !vibrationEnabled;
+      try { localStorage.setItem('studyVibration', vibrationEnabled ? '1' : '0'); } catch (_) {}
+      updateToggle('vibrationToggle','vibrationSwitch',vibrationEnabled);
+      if (vibrationEnabled) vibrate();
+      playTone(560,.1);
+    });
+
+    function createHolidayDecor() {
+      const snow = $('#snowfall');
+      snow.innerHTML = Array.from({length:27}, (_,i) => {
+        const left = (i * 37 + 8) % 100;
+        const delay = -((i * 7) % 19);
+        const duration = 10 + (i % 7) * 1.7;
+        const size = 2 + (i % 4);
+        const sway = ((i % 2 ? 1 : -1) * (12 + (i % 6) * 5)) + 'px';
+        return `<span class="snowflake" style="--x:${left}%;--delay:${delay}s;--duration:${duration}s;--size:${size}px;--sway:${sway}"></span>`;
+      }).join('');
+      const colors = ['#e7f7ff','#f4c86a','#e95b6a','#8ce3c1','#ffffff'];
+      $('#garland').innerHTML = Array.from({length:17}, (_,i) => `<span class="bulb" style="--bulb:${colors[i%colors.length]};--delay:${(i%6)*-.29}s"></span>`).join('');
+    }
+
+    async function loadData({refresh=false}={}) {
+      if (isLoading) return;
+      isLoading = true;
+      $('#reloadData').disabled = true;
+      $('#reloadData').style.opacity = '.65';
+      $('#dataStatus').innerHTML = '<span class="load-indicator busy"></span>Загружаем structure.json…';
+      $('#homeMeta').textContent = 'Загрузка учебной базы…';
+      let source = 'remote';
+      try {
+        let raw;
+        if (location.protocol === 'file:') throw new Error('Открыт локальный файл; используем встроенную структуру.');
+        raw = await fetchStructure();
+        DATA = validateStructure(raw);
+        try { localStorage.setItem('studyStructureV3', JSON.stringify(raw)); } catch (_) {}
+      } catch (networkError) {
+        source = 'embedded';
+        try {
+          const cached = localStorage.getItem('studyStructureV3');
+          DATA = validateStructure(cached ? JSON.parse(cached) : embeddedStructure());
+          if (cached) source = 'cache';
+          else if (location.protocol === 'file:') source = 'embedded';
+        } catch (fallbackError) {
+          try { DATA = validateStructure(embeddedStructure()); source = 'embedded'; }
+          catch (_) { throw new Error(`Не удалось загрузить структуру: ${networkError.message}`); }
+        }
+      }
+      renderHome();
+      const sections = DATA.subjects.reduce((sum, item) => sum + item.sections.length, 0);
+      const organizations = DATA.subjects.reduce((sum, item) => sum + item.organizations.length, 0);
+      const prefix = source === 'remote' ? 'Загружено из structure.json' : source === 'cache' ? 'Загружена сохранённая копия' : 'Загружена встроенная копия';
+      const message = `${prefix}: ${DATA.subjects.length} ${plural(DATA.subjects.length,['предмет','предмета','предметов'])}, ${sections} ${plural(sections,['раздел','раздела','разделов'])}, ${organizations} ${plural(organizations,['организация','организации','организаций'])}.`;
+      setStatus(message, message);
+      isLoading = false;
+      $('#reloadData').disabled = false;
+      $('#reloadData').style.opacity = '';
+    }
+    $('#reloadData').addEventListener('click', async () => {
+      playTone(500,.1); vibrate();
+      await loadData({refresh:true});
+    });
+
+    function startApp() {
+      try { tg && tg.ready(); tg && tg.expand(); tg && tg.BackButton.onClick(goBack); } catch (_) {}
+      createHolidayDecor();
+      renderThemeGallery();
+      updateToggle('soundToggle','soundSwitch',soundEnabled);
+      updateToggle('vibrationToggle','vibrationSwitch',vibrationEnabled);
+      let savedTheme = 'themis';
+      try { savedTheme = localStorage.getItem('studyTheme') || 'themis'; } catch (_) {}
+      applyTheme(savedTheme, false);
+      loadData().catch(error => {
+        $('#subjectGrid').innerHTML = `<div class="notice">Не удалось подготовить предметы: ${esc(error.message)}</div>`;
+        setStatus('Ошибка загрузки структуры.', 'Ошибка загрузки учебной базы.');
+        isLoading = false;
+        $('#reloadData').disabled = false;
+      });
+    }
+    startApp();
+  </script>
+</body>
+</html>
